@@ -73,6 +73,24 @@ input.tg-col::-moz-color-swatch{border:0;border-radius:50%}
 #fbody img,#fbody video{display:block;max-width:100%;max-height:calc(100vh - 170px);border:1px solid #2A2A2A;border-radius:10px;background:#000;-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto}
 #ftip{margin:0;line-height:1.5}
 #fclose{background:#fff;color:#000;border:0;border-radius:999px;font:inherit;padding:9px 18px;cursor:pointer;min-height:40px}
+#picker{position:fixed;inset:0;z-index:35;background:#000;display:flex;align-items:center;justify-content:center;padding:calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom));color:#EDEDED;font:13px/1.5 'DM Mono',ui-monospace,monospace}
+#picker[hidden]{display:none}
+#picker .pk-in{width:min(640px,100%);max-height:100%;display:flex;flex-direction:column;gap:14px;align-items:stretch}
+#picker .pk-top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+#picker .pk-top b{font-family:'Playfair Display',Georgia,serif;font-weight:700;font-size:24px;color:#fff}
+#pkbig{display:block;width:auto;height:auto;max-width:100%;max-height:calc(100vh - 300px);aspect-ratio:1/1;margin:0 auto;border-radius:12px;border:1px solid #2A2A2A;background:#000}
+#picker .pk-row{display:flex;align-items:center;gap:8px;background:#1C1C1C;border-radius:14px;padding:8px}
+#picker .pk-step{flex:none;width:34px;height:56px;border:0;background:none;color:#fff;font:inherit;font-size:30px;line-height:1;cursor:pointer;border-radius:8px;padding:0}
+#pkstrip{position:relative;flex:1 1 auto;height:56px;touch-action:none;cursor:pointer;outline:none;border-radius:6px}
+#pkstrip:focus-visible{box-shadow:0 0 0 2px #fff}
+#pkthumbs{display:block;width:100%;height:100%;border-radius:6px;opacity:.75}
+#pksel{position:absolute;top:-6px;height:68px;aspect-ratio:1/1;border:4px solid #fff;border-radius:10px;box-sizing:border-box;pointer-events:none;overflow:hidden;background:#000}
+#pksel canvas{display:block;width:100%;height:100%}
+#pkinfo{text-align:center;color:#9A9A9A}
+#picker .pk-btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+#pksave{background:var(--tg-flower,#FF1400);color:#000;border:0;border-radius:999px;font:inherit;font-weight:500;font-size:15px;padding:12px 24px;cursor:pointer;min-height:46px}
+#pkzip,#pkclose{background:transparent;color:#EDEDED;border:1px solid #3A3A3A;border-radius:999px;font:inherit;padding:9px 16px;cursor:pointer;min-height:40px}
+#pkclose{background:#fff;color:#000;border:0}
 #fsave{background:var(--tg-flower,#FF1400);color:#000;border:0;border-radius:999px;font:inherit;font-weight:500;font-size:15px;padding:12px 24px;cursor:pointer;min-height:46px}
 #filebox .fb-btns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
 #filebox.photos #fclose{background:transparent;color:#EDEDED;border:1px solid #3A3A3A}
@@ -153,6 +171,13 @@ input.tg-col::-moz-color-swatch{border:0;border-radius:50%}
   </div>
 
   <div id="toast" role="status" aria-live="polite" hidden></div>
+  <div id="picker" role="dialog" aria-modal="true" aria-label="Pick a frame" hidden><div class="pk-in">
+    <div class="pk-top"><b>Pick a frame</b><button id="pkclose" type="button">Close</button></div>
+    <canvas id="pkbig" width="1080" height="1080" aria-label="The chosen frame"></canvas>
+    <div class="pk-row"><button class="pk-step" id="pkprev" type="button" aria-label="Previous frame">‹</button><div id="pkstrip" tabindex="0" role="slider" aria-label="Frame" aria-valuemin="1"><canvas id="pkthumbs"></canvas><div id="pksel"><canvas id="pkselc" width="120" height="120"></canvas></div></div><button class="pk-step" id="pknext" type="button" aria-label="Next frame">›</button></div>
+    <div id="pkinfo"></div>
+    <div class="pk-btns"><button id="pksave" type="button">Save this frame</button><button id="pkzip" type="button">All frames (.zip)</button></div>
+  </div></div>
   <div id="filebox" role="dialog" aria-modal="true" aria-label="Your file" hidden><div class="fb-in"><div id="fbody"></div><p id="ftip"></p><div class="fb-btns"><button id="fsave" type="button" hidden>Save to Photos</button><button id="fclose" type="button">Close</button></div></div></div>
   <div data-tg="fpop" id="fpop" hidden style="position:absolute;right:24px;bottom:72px;z-index:6;width:min(420px,calc(100vw - 32px));box-sizing:border-box;padding:14px;border:1px solid #2A2A2A;border-radius:16px;background:#0A0A0A;color:#EDEDED;font-size:12px;letter-spacing:0.03em;cursor:default">
     <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px">
@@ -191,7 +216,7 @@ input.tg-col::-moz-color-swatch{border:0;border-radius:50%}
       <div style="display:flex;flex-direction:column;gap:10px;border-top:1px solid #1E1E1E;padding-top:20px">
         <div style="color:#8C8C8C;text-transform:uppercase;font-size:11px;letter-spacing:0.08em">Export · 1080 × 1080 loop</div>
         <button id="vid" style="background:#FFFFFF;border:0;color:#000;font:inherit;font-weight:500;padding:12px 14px;border-radius:999px;cursor:pointer"></button>
-        <button id="frames" class="tg-ghost" style="background:transparent;border:1px solid #3A3A3A;color:#EDEDED;font:inherit;padding:11px 14px;border-radius:999px;cursor:pointer">PNG frames (.zip)</button>
+        <button id="frames" class="tg-ghost" style="background:transparent;border:1px solid #3A3A3A;color:#EDEDED;font:inherit;padding:11px 14px;border-radius:999px;cursor:pointer">Pick a frame</button>
         <div id="status" style="color:#8C8C8C;min-height:16px"></div>
       </div>
     </div>
@@ -230,7 +255,7 @@ input.tg-col::-moz-color-swatch{border:0;border-radius:50%}
       <dt>Palettes</dt><dd>Ten original palettes come first, each with one flower colour. Below them are “mix” versions with several flower colours per garden.</dd>
       <dt>Make your own palette</dt><dd>Tap the <b>+</b> at the end of the palette dots. Pick colours for the background, flowers (up to six), stems and leaves, petal detail and letters, or tap <b>Shuffle</b> for a surprise. Your palettes are saved. To change or delete one, pick it and tap the <b>✎</b> that takes the place of the <b>+</b>.</dd>
       <dt>Poster mode</dt><dd>Switch to <b>Poster</b> to make a square 1080 × 1080 artwork. Type your words (up to 40 characters, with a counter), tap <b>Regrow garden</b> for a new arrangement, and pick a motion: Breathe, Grow &amp; wither, Typed, Gust, Reach, Scatter or Visitor.</dd>
-      <dt>Export</dt><dd><b>PNG</b> saves a picture of the screen. <b>SVG</b> saves a drawing that stays sharp at any size, with the letters as real shapes, ready for print or design apps. In Poster mode, <b>Export loop</b> records a seamless video loop (MP4 or WebM, whichever your browser supports), and <b>PNG frames</b> saves every frame in a .zip for video editors.</dd>
+      <dt>Export</dt><dd><b>PNG</b> saves a picture of the screen. <b>SVG</b> saves a drawing that stays sharp at any size, with the letters as real shapes, ready for print or design apps. In Poster mode, <b>Export loop</b> records a seamless video loop (MP4 or WebM, whichever your browser supports), and <b>Pick a frame</b> lets you slide along the loop, like choosing a Live Photo’s key photo, and save the moment you like as a picture. On a computer you can also save every frame in a .zip for video editors.</dd>
       <dt>Keeps your garden</dt><dd>Your words, flowers, palette and your own palettes are kept in this browser. Refresh or come back later and your garden grows back. Press enter to start fresh.</dd>
       <dt>Share a link</dt><dd><b>Link</b> copies a link to your garden. Whoever opens it watches your words grow in your flowers and colours.</dd>
       <dt>Calm motion</dt><dd>Prefer things still? Switch on <b>Calm motion</b> at the top of this guide. It follows your device’s reduce-motion setting to begin with.</dd>
@@ -251,8 +276,8 @@ input.tg-col::-moz-color-swatch{border:0;border-radius:50%}
     <details><summary>Does it work offline?</summary><p>Yes, completely. It is a single file with its fonts built in, so once you have it, it needs no internet at all.</p></details>
     <details><summary>How do I type on my phone?</summary><p>Tap anywhere on the garden and the keyboard opens. Tap the garden again if it closes.</p></details>
     <details><summary>Where are my palettes and flower choices saved?</summary><p>In this browser on this device. They don’t move to other devices or browsers, and clearing your browser’s site data removes them.</p></details>
-    <details><summary>How do I save to my phone’s photos?</summary><p>On iPhone and iPad, tap PNG (or export a video in Poster mode), then tap <b>Save to Photos</b> and choose Save Image or Save Video. It goes straight into your Photos. On Android, saved pictures and videos appear in your Gallery or Google Photos under Downloads. SVG drawings and .zip frames are files, so they go to Files or Downloads.</p></details>
-    <details><summary>Why won’t the video export?</summary><p>Some browsers can’t record video. Use <b>PNG frames</b> instead and join them in any video editor. If you switch to another tab while it records, the recording pauses and carries on when you come back, so the video stays smooth.</p></details>
+    <details><summary>How do I save to my phone’s photos?</summary><p>On iPhone and iPad, tap PNG (or export a video in Poster mode), then tap <b>Save to Photos</b> and choose Save Image or Save Video. It goes straight into your Photos. On Android, saved pictures and videos appear in your Gallery or Google Photos under Downloads. In Poster mode, <b>Pick a frame</b> saves one moment of the loop the same way. SVG drawings are files, so they go to Files or Downloads.</p></details>
+    <details><summary>Why won’t the video export?</summary><p>Some browsers can’t record video. Use <b>Pick a frame</b> to save your favourite moment as a picture instead. If you switch to another tab while it records, the recording pauses and carries on when you come back, so the video stays smooth.</p></details>
     <details><summary>Why is my poster text cut short?</summary><p>Posters fit up to 40 characters so the garden has room to grow around the words. The counter above the Words box shows how many you’ve used, and a note tells you if longer text from Type mode was shortened. For longer text, use Type mode and save a PNG or SVG.</p></details>
     <details><summary>It feels slow with a lot of text. What can I do?</summary><p>Flowers with many petals, like chrysanthemum, dahlia and hydrangea, take more drawing. Pick fewer or simpler styles, or clear the garden with enter.</p></details>
     <details><summary>How do I share my garden?</summary><p>Tap <b>Link</b> to copy a link, then send it to anyone. When they open it, your words grow again in your flowers and colours. Links made on the Petalpoop website open there. A link made from a copy saved only on your computer can’t be opened by other people.</p></details>
@@ -1792,7 +1817,7 @@ class Petalpoop {
   }
   fname() { return 'petalpoop-' + (this.state.text || 'loop').trim().replace(/[^a-z0-9]+/gi, '-').toLowerCase().slice(0, 24) + '-' + this.state.preset; }
   async exportVideo() {
-    if (!this.vmime || this.state.busy) { this.setState({ status: 'Video export isn’t supported in this browser — use PNG frames.' }); return; }
+    if (!this.vmime || this.state.busy) { this.setState({ status: 'Video export isn’t supported in this browser. Use Pick a frame to save a picture.' }); return; }
     const P = this.P, c = document.createElement('canvas'); c.width = c.height = 1080;
     const g = c.getContext('2d'), stream = c.captureStream(0), track = stream.getVideoTracks()[0];
     const rec = new MediaRecorder(stream, { mimeType: this.vmime, videoBitsPerSecond: 14e6 }), chunks = [];
@@ -1825,6 +1850,45 @@ class Petalpoop {
     const ext = this.vmime.includes('mp4') ? 'mp4' : 'webm';
     this.dl(new Blob(chunks, { type: this.vmime.split(';')[0] }), `${this.fname()}.${ext}`);
     this.setState({ busy: false, status: `Saved ${ext.toUpperCase()} · ${N} frames` });
+  }
+  // ---------- pick a frame: slide along the loop, like choosing a Live Photo's key photo, and save that one picture ----------
+  pickN() { return Math.round(this.P.T / 1000 * 30); }
+  openPicker() {
+    if (this.state.busy || !this.P) return;
+    const box = document.getElementById('picker'), N = this.pickN(); this.pk = Math.min(this._pkLast || 0, N - 1);
+    box.hidden = false; document.getElementById('pkzip').hidden = !!this.touch;
+    const st = document.getElementById('pkstrip'); st.setAttribute('aria-valuemax', N);
+    requestAnimationFrame(() => { this.pickThumbs(); this.pickShow(); st.focus({ preventScroll: true }); });
+  }
+  closePicker() { const box = document.getElementById('picker'); if (box.hidden) return; box.hidden = true; this._pkLast = this.pk; }
+  pickThumbs() {
+    const cv = document.getElementById('pkthumbs'), r = cv.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1);
+    cv.width = Math.max(1, Math.round(r.width * dpr)); cv.height = Math.max(1, Math.round(r.height * dpr));
+    const g = cv.getContext('2d'), h = cv.height, n = Math.max(1, Math.ceil(cv.width / h)), w = cv.width / n, N = this.pickN();
+    const tmp = document.createElement('canvas'); tmp.width = tmp.height = 1080; const tg = tmp.getContext('2d');
+    for (let k = 0; k < n; k++) { const i = Math.round(k / Math.max(1, n - 1) * (N - 1)); this.posterDraw(tg, i * 1000 / 30); const sz = Math.max(w, h); g.drawImage(tmp, k * w + (w - sz) / 2, (h - sz) / 2, sz, sz); }
+  }
+  pickShow() {
+    const N = this.pickN(), i = this.pk, big = document.getElementById('pkbig');
+    this.posterDraw(big.getContext('2d'), i * 1000 / 30);
+    const sc = document.getElementById('pkselc'); sc.getContext('2d').drawImage(big, 0, 0, sc.width, sc.height);
+    const st = document.getElementById('pkstrip'), sel = document.getElementById('pksel'), W = st.clientWidth, sw = sel.offsetWidth || 68;
+    sel.style.left = Math.round((W - sw) * (N > 1 ? i / (N - 1) : 0)) + 'px';
+    st.setAttribute('aria-valuenow', i + 1);
+    document.getElementById('pkinfo').textContent = `Frame ${i + 1} of ${N} · ${(i / 30).toFixed(1)}s`;
+  }
+  pickAt(clientX) { const st = document.getElementById('pkstrip'), r = st.getBoundingClientRect(), N = this.pickN(); this.pickGo(Math.round(Math.min(1, Math.max(0, (clientX - r.left) / r.width)) * (N - 1))); }
+  pickGo(i) { const N = this.pickN(); i = Math.min(N - 1, Math.max(0, i)); if (i === this.pk) return; this.pk = i; if (!this._pkraf) this._pkraf = requestAnimationFrame(() => { this._pkraf = 0; this.pickShow(); }); }
+  pickSave() {
+    const big = document.getElementById('pkbig'); this.posterDraw(big.getContext('2d'), this.pk * 1000 / 30);
+    const d = atob(big.toDataURL('image/png').split(',')[1]), u = new Uint8Array(d.length); for (let k = 0; k < d.length; k++) u[k] = d.charCodeAt(k);
+    const blob = new Blob([u], { type: 'image/png' }), name = `${this.fname()}-frame-${String(this.pk + 1).padStart(2, '0')}.png`;
+    if (this.ios() && this.canShareFile(blob, name)) {   // straight to the share sheet, where Save Image puts it in Photos
+      navigator.share({ files: [new File([blob], name, { type: 'image/png' })] }).then(() => { this.closePicker(); this.note('Saved'); })
+        .catch(e => { if (!e || e.name !== 'AbortError') { this.closePicker(); this.showFile(blob, name, true); } });
+      return;
+    }
+    this.closePicker(); this.dl(blob, name); this.note('Saved ' + name);
   }
   async exportFrames() {
     if (this.state.busy) return;
@@ -2014,7 +2078,7 @@ $('png').addEventListener('click', () => { app.savePNG(); app.refocus(); });
 $('fbtn').addEventListener('click', e => { e.stopPropagation(); app.fpop = !app.fpop; app.ui(); app.refocus(); });
 $('fall').addEventListener('click', e => { e.stopPropagation(); app.setFloraAll(true); app.refocus(); });
 $('fone').addEventListener('click', e => { e.stopPropagation(); app.setFloraAll(false); app.refocus(); });
-window.addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (!$('filebox').hidden) app.closeFile(); else if (app.guide) app.closeGuide(); else if (app.mk) app.closeMaker(); else if (app.fpop) { app.fpop = false; app.ui(); } });
+window.addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (!$('filebox').hidden) app.closeFile(); else if (!$('picker').hidden) app.closePicker(); else if (app.guide) app.closeGuide(); else if (app.mk) app.closeMaker(); else if (app.fpop) { app.fpop = false; app.ui(); } });
 window.addEventListener('resize', () => app.placeMaker());
 $('gclose').addEventListener('click', () => app.closeGuide());
 $('gclose2').addEventListener('click', () => app.closeGuide());
@@ -2034,7 +2098,19 @@ $('words').addEventListener('change', e => app.upd({ text: e.target.value }));
 $('words').addEventListener('input', e => { const n = e.target.value.length, c = $('wcount'); c.textContent = `${n} / 40`; c.style.color = n >= 40 ? '#FFB4A8' : '#8C8C8C'; });
 $('regrow').addEventListener('click', () => app.upd({ seed: Math.floor(Math.random() * 1e6) }));
 $('vid').addEventListener('click', () => app.exportVideo());
-$('frames').addEventListener('click', () => app.exportFrames());
+$('frames').addEventListener('click', () => app.openPicker());
+$('pkclose').addEventListener('click', () => app.closePicker());
+$('pksave').addEventListener('click', () => app.pickSave());
+$('pkzip').addEventListener('click', () => { app.closePicker(); app.exportFrames(); });
+$('pkprev').addEventListener('click', () => app.pickGo(app.pk - 1));
+$('pknext').addEventListener('click', () => app.pickGo(app.pk + 1));
+{ const st = $('pkstrip'); let drag = false;
+  st.addEventListener('pointerdown', e => { drag = true; try { st.setPointerCapture(e.pointerId); } catch (_) {} app.pickAt(e.clientX); e.preventDefault(); });
+  st.addEventListener('pointermove', e => { if (drag) app.pickAt(e.clientX); });
+  const end = () => { drag = false; }; st.addEventListener('pointerup', end); st.addEventListener('pointercancel', end);
+  st.addEventListener('keydown', e => { const N = app.pickN(), m = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1, PageDown: -10, PageUp: 10 }; if (e.key in m) { app.pickGo(app.pk + m[e.key]); e.preventDefault(); } else if (e.key === 'Home') { app.pickGo(0); e.preventDefault(); } else if (e.key === 'End') { app.pickGo(N - 1); e.preventDefault(); } }); }
+$('picker').addEventListener('pointerdown', e => e.stopPropagation());
+window.addEventListener('resize', () => { if (!$('picker').hidden) { app.pickThumbs(); app.pickShow(); } });
 app.loadCustom();
 app.componentDidMount();
 if (app.hosted()) setTimeout(() => app.dlns(), 0);
