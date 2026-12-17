@@ -68,11 +68,14 @@ input.tg-col::-webkit-color-swatch-wrapper{padding:0}
 input.tg-col::-webkit-color-swatch{border:0;border-radius:50%}
 input.tg-col::-moz-color-swatch{border:0;border-radius:50%}
 #toast{position:absolute;left:50%;bottom:calc(76px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:8;width:max-content;max-width:min(460px,calc(100vw - 32px));box-sizing:border-box;padding:10px 14px;border:1px solid #2A2A2A;border-radius:12px;background:#0A0A0A;color:#EDEDED;font-size:12px;line-height:1.5;cursor:default}
-#filebox{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.86);display:flex;align-items:center;justify-content:center;padding:20px;cursor:default}
+#filebox{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.95);display:flex;align-items:center;justify-content:center;padding:20px;cursor:default}
 #filebox .fb-in{max-width:min(720px,100%);max-height:100%;display:flex;flex-direction:column;align-items:center;gap:14px;color:#EDEDED;font-size:13px;text-align:center}
 #fbody img,#fbody video{display:block;max-width:100%;max-height:calc(100vh - 170px);border:1px solid #2A2A2A;border-radius:10px;background:#000;-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto}
 #ftip{margin:0;line-height:1.5}
 #fclose{background:#fff;color:#000;border:0;border-radius:999px;font:inherit;padding:9px 18px;cursor:pointer;min-height:40px}
+#fsave{background:var(--tg-flower,#FF1400);color:#000;border:0;border-radius:999px;font:inherit;font-weight:500;font-size:15px;padding:12px 24px;cursor:pointer;min-height:46px}
+#filebox .fb-btns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+#filebox.photos #fclose{background:transparent;color:#EDEDED;border:1px solid #3A3A3A}
 #toast input{display:block;width:100%;box-sizing:border-box;margin-top:8px;background:#000;border:1px solid #3A3A3A;border-radius:8px;color:#fff;font:inherit;padding:6px 8px}
 @media (prefers-reduced-motion:reduce){#guide{scroll-behavior:auto}}
 [data-tg="pal"]{max-width:min(48vw,440px);overflow-x:auto;scrollbar-width:none}
@@ -150,7 +153,7 @@ input.tg-col::-moz-color-swatch{border:0;border-radius:50%}
   </div>
 
   <div id="toast" role="status" aria-live="polite" hidden></div>
-  <div id="filebox" role="dialog" aria-modal="true" aria-label="Your file" hidden><div class="fb-in"><div id="fbody"></div><p id="ftip"></p><button id="fclose" type="button">Close</button></div></div>
+  <div id="filebox" role="dialog" aria-modal="true" aria-label="Your file" hidden><div class="fb-in"><div id="fbody"></div><p id="ftip"></p><div class="fb-btns"><button id="fsave" type="button" hidden>Save to Photos</button><button id="fclose" type="button">Close</button></div></div></div>
   <div data-tg="fpop" id="fpop" hidden style="position:absolute;right:24px;bottom:72px;z-index:6;width:min(420px,calc(100vw - 32px));box-sizing:border-box;padding:14px;border:1px solid #2A2A2A;border-radius:16px;background:#0A0A0A;color:#EDEDED;font-size:12px;letter-spacing:0.03em;cursor:default">
     <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px">
       <span style="color:#8C8C8C;text-transform:uppercase;font-size:11px;letter-spacing:0.08em">Flowers · mix any</span>
@@ -248,7 +251,7 @@ input.tg-col::-moz-color-swatch{border:0;border-radius:50%}
     <details><summary>Does it work offline?</summary><p>Yes, completely. It is a single file with its fonts built in, so once you have it, it needs no internet at all.</p></details>
     <details><summary>How do I type on my phone?</summary><p>Tap anywhere on the garden and the keyboard opens. Tap the garden again if it closes.</p></details>
     <details><summary>Where are my palettes and flower choices saved?</summary><p>In this browser on this device. They don’t move to other devices or browsers, and clearing your browser’s site data removes them.</p></details>
-    <details><summary>How do I save a picture or video online?</summary><p>Tap PNG, SVG or a video export and the file downloads, just like on your computer. If Petalpoop is opened inside another app’s preview, the file may open on screen instead: press and hold it (phone) or right-click it (computer) to save. PNG frames (.zip) can’t be saved that way.</p></details>
+    <details><summary>How do I save to my phone’s photos?</summary><p>On iPhone and iPad, tap PNG (or export a video in Poster mode), then tap <b>Save to Photos</b> and choose Save Image or Save Video. It goes straight into your Photos. On Android, saved pictures and videos appear in your Gallery or Google Photos under Downloads. SVG drawings and .zip frames are files, so they go to Files or Downloads.</p></details>
     <details><summary>Why won’t the video export?</summary><p>Some browsers can’t record video. Use <b>PNG frames</b> instead and join them in any video editor. If you switch to another tab while it records, the recording pauses and carries on when you come back, so the video stays smooth.</p></details>
     <details><summary>Why is my poster text cut short?</summary><p>Posters fit up to 40 characters so the garden has room to grow around the words. The counter above the Words box shows how many you’ve used, and a note tells you if longer text from Type mode was shortened. For longer text, use Type mode and save a PNG or SVG.</p></details>
     <details><summary>It feels slow with a lot of text. What can I do?</summary><p>Flowers with many petals, like chrysanthemum, dahlia and hydrangea, take more drawing. Pick fewer or simpler styles, or clear the garden with enter.</p></details>
@@ -1704,11 +1707,21 @@ class Petalpoop {
       }
       this.showFile(blob, name); return;
     }
+    // iPhone and iPad: a download lands in Files, so pictures and videos go through the share sheet, where "Save Image" / "Save Video" puts them in Photos
+    if (/\.(png|jpe?g|mp4|mov)$/i.test(name) && this.ios() && this.canShareFile(blob, name)) { this.showFile(blob, name, true); return; }
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
     document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
   }
+  ftype(blob, name) { return blob.type || ({ png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', mp4: 'video/mp4', mov: 'video/quicktime' })[name.split('.').pop().toLowerCase()] || ''; }
+  ios() { const n = navigator; return /iP(hone|ad|od)/.test(n.userAgent) || (n.platform === 'MacIntel' && n.maxTouchPoints > 1); }
+  canShareFile(blob, name) { try { return !!(navigator.canShare && navigator.canShare({ files: [new File([blob], name, { type: this.ftype(blob, name) })] })); } catch (e) { return false; } }
+  async sharePhoto() {
+    const f = this._fshare; if (!f) return;
+    try { await navigator.share({ files: [f] }); this.closeFile(); this.note('Saved'); }
+    catch (e) { if (!e || e.name !== 'AbortError') document.getElementById('ftip').textContent = this._fvid ? 'Couldn’t open the save menu. Try again, or tap the share icon in the video and choose Save Video.' : 'Couldn’t open the save menu. Press and hold the picture and choose Save to Photos.'; }
+  }
   note(msg) { if (this.state.mode === 'poster') this.setState({ status: msg }); else this.toast(msg); }
-  showFile(blob, name) {
+  showFile(blob, name, photos) {
     const box = document.getElementById('filebox'), body = document.getElementById('fbody'), tip = document.getElementById('ftip');
     if (this._furl) URL.revokeObjectURL(this._furl);
     const url = this._furl = URL.createObjectURL(blob), ext = name.split('.').pop();
@@ -1720,10 +1733,13 @@ class Petalpoop {
       m.src = url; body.appendChild(m);
       tip.textContent = this.touch ? 'Press and hold to save ' + name + '.' : 'Right-click and choose Save to keep ' + name + '.';
     }
-    box.hidden = false; document.getElementById('fclose').focus({ preventScroll: true });
+    const sv = document.getElementById('fsave'); this._fvid = /^(mp4|webm|mov)$/.test(ext);
+    this._fshare = photos ? new File([blob], name, { type: this.ftype(blob, name) }) : null; sv.hidden = !photos; box.classList.toggle('photos', !!photos);
+    if (photos) tip.textContent = this._fvid ? 'Tap Save to Photos, then choose Save Video.' : 'Tap Save to Photos, then choose Save Image.';
+    box.hidden = false; document.getElementById(photos ? 'fsave' : 'fclose').focus({ preventScroll: true });
     if (this.state.mode === 'poster') this.setState({ status: 'Ready to save' });
   }
-  closeFile() { const box = document.getElementById('filebox'); if (box.hidden) return; box.hidden = true; document.getElementById('fbody').textContent = ''; this.refocus(); }
+  closeFile() { const box = document.getElementById('filebox'); if (box.hidden) return; box.hidden = true; this._fshare = null; document.getElementById('fbody').textContent = ''; this.refocus(); }
   savePNG() {
     this.paint(performance.now(), false);
     this.cv.current.toBlob(b => b && this.dl(b, 'petalpoop.png'));
@@ -2007,6 +2023,7 @@ $('gframe').addEventListener('load', () => { app._gfl = true; });
 window.addEventListener('message', e => { if (e.origin !== 'https://petalpoop.github.io') return; if (e.data === 'petalpoop:guide-ready') { app._gfl = true; if (app.guide && app.webGuide()) $('guide').classList.add('web'); } else if (e.data === 'petalpoop:close-guide' && app.guide) app.closeGuide(); });
 window.addEventListener('offline', () => { if (app.guide && !app._gfl) $('guide').classList.remove('web'); });
 $('fclose').addEventListener('click', e => { e.stopPropagation(); app.closeFile(); });
+$('fsave').addEventListener('click', e => { e.stopPropagation(); app.sharePhoto(); });
 $('filebox').addEventListener('pointerdown', e => e.stopPropagation());
 $('filebox').addEventListener('click', e => { if (e.target.id === 'filebox') app.closeFile(); });
 $('gcalm').addEventListener('click', () => app.setCalm(!app.state.calm));
