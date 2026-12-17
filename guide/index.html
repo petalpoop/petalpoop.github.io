@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Petalpoop guide · how to use it</title>
+<meta name="description" content="How to use Petalpoop, a typing toy where every letter you type sprouts stems, leaves and flowers. Steps, features, flower styles, palettes, posters, exports and questions. Made by Collins.">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23000'/%3E%3Cg fill='%23FF1400' transform='translate(32 32)'%3E%3Cellipse rx='8' ry='13' cy='-12' transform='rotate(0)'/%3E%3Cellipse rx='8' ry='13' cy='-12' transform='rotate(72)'/%3E%3Cellipse rx='8' ry='13' cy='-12' transform='rotate(144)'/%3E%3Cellipse rx='8' ry='13' cy='-12' transform='rotate(216)'/%3E%3Cellipse rx='8' ry='13' cy='-12' transform='rotate(288)'/%3E%3C/g%3E%3Ccircle cx='32' cy='32' r='6' fill='%23FFC4D0'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="https://petalpoop.github.io/icon-180.png">
+<link rel="canonical" href="https://petalpoop.github.io/guide/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Petalpoop">
+<meta property="og:title" content="Petalpoop guide">
+<meta property="og:description" content="How to use Petalpoop, a typing toy where every letter you type sprouts stems, leaves and flowers. Steps, features, flower styles, palettes, posters, exports and questions. Made by Collins.">
+<meta property="og:url" content="https://petalpoop.github.io/guide/">
+<meta property="og:image" content="https://petalpoop.github.io/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="claude:search" content="A user guide for Petalpoop, a typing toy where every letter you type grows stems, leaves and flowers. It shows a demo video, step-by-step instructions, sharing a link, calm motion, the flower styles, palettes, palette maker, poster mode and exports, keyboard keys, frequently asked questions and credits. Dark, poster-like page with large serif headings and screenshots.">
+<link rel="artifact-thumbnail" href="img/thumb.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#000;--ink:#E6E6E6;--dim:#9A9A9A;--line:#1F1F1F;--red:#FF1400;--blue:#3257FF;--pink:#FFB4A8}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 'DM Mono',ui-monospace,Menlo,monospace;overflow-x:clip}
+a{color:#fff}
+img,video{display:block;max-width:100%;height:auto}
+h1,h2,h3{font-family:'Playfair Display',Georgia,serif;font-weight:700;color:#fff;line-height:1.05;margin:0}
+b{color:#fff;font-weight:500}
+.wrap{max-width:1240px;margin:0 auto;padding:0 clamp(16px,4vw,40px)}
+nav{position:sticky;top:0;z-index:5;background:rgba(0,0,0,.92);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;gap:22px;min-height:58px}
+nav .logo{font-family:'Playfair Display',Georgia,serif;font-size:20px;color:#fff;text-decoration:none;flex:none}
+nav .links{display:flex;gap:20px;overflow-x:auto;scrollbar-width:none;font-size:14px;margin-left:auto}
+nav .links::-webkit-scrollbar{display:none}
+nav .links a{flex:none;color:var(--dim);text-decoration:none;white-space:nowrap;padding:10px 0}
+@media (max-width:760px){html{scroll-padding-top:16px}nav{position:relative}nav .wrap{flex-wrap:wrap;row-gap:4px;padding-top:12px;padding-bottom:10px}nav .links{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px 12px;width:100%;margin:0;overflow:visible;font-size:14px}nav .links a{padding:9px 0;white-space:nowrap}}
+nav .links a:hover,nav .links a:focus-visible{color:#fff}
+.hero{padding:clamp(36px,7vw,80px) 0 40px}
+.hero h1{font-size:clamp(56px,11vw,132px);letter-spacing:-.01em}
+.hero h1 span{color:var(--red)}
+.hero p{font-size:clamp(16px,2vw,19px);max-width:640px;margin:20px 0 30px;color:#EDEDED}
+.try{display:inline-flex;align-items:center;gap:8px;background:var(--red);color:#000;text-decoration:none;font-weight:500;border-radius:999px;padding:12px 22px;margin:0 0 30px;font-size:16px}
+.try:hover,.try:focus-visible{filter:brightness(1.12)}
+nav .try{margin:0 0 0 4px;padding:7px 14px;font-size:14px;flex:none}
+@media (max-width:760px){nav .try{margin-left:auto;order:0}nav .links{order:1}}
+.frame{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#000}
+.cap{font-size:13px;color:var(--dim);margin:10px 2px 0}
+section{padding:clamp(56px,8vw,96px) 0;border-top:1px solid var(--line)}
+section>.wrap>h2{font-size:clamp(36px,6vw,64px);margin-bottom:12px}
+.intro{max-width:680px;color:var(--dim);margin:0 0 36px}
+.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:14px}
+.steps li{border:1px solid var(--line);border-radius:14px;padding:20px 20px 22px;background:#070707}
+.steps .n{font-family:'Playfair Display',Georgia,serif;font-size:44px;line-height:1;color:var(--red);display:block;margin-bottom:12px}
+.steps h3{font-size:22px;margin-bottom:6px}
+.steps p{margin:0;color:var(--dim);font-size:15px}
+.feat{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,4vw,56px);align-items:center;margin-top:clamp(44px,6vw,72px)}
+.feat:nth-of-type(even){grid-template-columns:minmax(0,7fr) minmax(0,5fr)}
+.feat:nth-of-type(even) .txt{order:2}
+.feat h3{font-size:clamp(28px,4vw,40px);margin-bottom:12px}
+.feat p{margin:0 0 12px}
+.feat .tag{display:inline-block;font-size:13px;color:#000;background:var(--pink);border-radius:999px;padding:2px 10px;margin-bottom:14px}
+@media (max-width:820px){.feat,.feat:nth-of-type(even){grid-template-columns:minmax(0,1fr)}.feat:nth-of-type(even) .txt{order:0}}
+.gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 28px;padding:0;list-style:none}
+.chips li{border:1px solid #333;border-radius:999px;padding:4px 12px;font-size:14px}
+.chips li::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--red);margin-right:8px;vertical-align:1px}
+.chips li:nth-child(3n+2)::before{background:var(--blue)}
+.chips li:nth-child(3n)::before{background:var(--pink)}
+.phone{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,300px);gap:clamp(20px,5vw,64px);align-items:center}
+.phone .frame{border-radius:28px;border-color:#2A2A2A}
+@media (max-width:700px){.phone{grid-template-columns:minmax(0,1fr)}.phone .frame{max-width:280px}}
+table{border-collapse:collapse;width:100%;max-width:760px}
+td{padding:12px 0;border-bottom:1px solid var(--line);vertical-align:top}
+td:first-child{width:50%;padding-right:14px}
+kbd{font:inherit;font-size:14px;color:#fff;border:1px solid #3A3A3A;border-radius:7px;padding:2px 8px;white-space:nowrap;display:inline-block;margin:2px 0}
+.faq{max-width:820px}
+details{border-bottom:1px solid var(--line)}
+summary{cursor:pointer;color:#fff;padding:18px 0;list-style:none;display:flex;justify-content:space-between;gap:16px;font-size:17px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";color:var(--red);font-size:20px;line-height:1}
+details[open] summary::after{content:"–"}
+details p{margin:0 0 18px;color:var(--dim)}
+.credits{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,5vw,64px);align-items:end}
+.credits .made{font-family:'Playfair Display',Georgia,serif;font-size:clamp(40px,7vw,84px);color:#fff;line-height:1.02;margin:0}
+.credits .made span{color:var(--red)}
+.credits p{color:var(--dim);margin:0 0 12px}
+@media (max-width:700px){.credits{grid-template-columns:minmax(0,1fr)}}
+footer{border-top:1px solid var(--line);padding:28px 0 40px;font-size:13px;color:var(--dim)}
+:focus-visible{outline:2px solid #fff;outline-offset:3px}
+</style>
+</head>
+<body>
+<nav aria-label="Guide">
+  <div class="wrap">
+    <a class="logo" href="#top">Petalpoop</a>
+    <div class="links"><a href="#start">How to use</a><a href="#features">Features</a><a href="#flowers">Flowers</a><a href="#keys">Keys</a><a href="#faq">Questions</a><a href="#credits">Credits</a></div>
+    <a class="try" href="https://petalpoop.github.io/" target="_blank" rel="noopener">Try it</a>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="wrap">
+    <h1>Type a word.<br>Watch it <span>grow.</span></h1>
+    <p>Petalpoop turns your words into a living garden. Every letter you type sprouts stems, leaves and flowers that bloom as you write. Make one from your name, a message or a poem, then save it as a picture or a looping video.</p>
+    <a class="try" href="https://petalpoop.github.io/" target="_blank" rel="noopener">Try Petalpoop <span aria-hidden="true">→</span></a>
+    <div class="frame"><video src="img/demo.mp4" poster="img/hero.jpg" autoplay muted loop playsinline aria-label="Typing “type a word watch it grow” as stems and roses grow around the letters"></video></div>
+    <p class="cap">Typing in Petalpoop, in real time.</p>
+  </div>
+</header>
+
+<section id="start">
+  <div class="wrap">
+    <h2>How to use it</h2>
+    <p class="intro">Open Petalpoop in any modern browser on a computer, phone or tablet. There is nothing to install and no account to make.</p>
+    <ol class="steps">
+      <li><span class="n">1</span><h3>Start typing</h3><p>On a computer, just type. On a phone or tablet, tap the garden to bring up the keyboard.</p></li>
+      <li><span class="n">2</span><h3>Finish a word</h3><p>Press space. The last letter sends out a final flourish of stems and flowers, and the next word starts fresh.</p></li>
+      <li><span class="n">3</span><h3>Change your mind</h3><p>Backspace makes the last letter wither away. Enter clears the whole garden.</p></li>
+      <li><span class="n">4</span><h3>Make it yours</h3><p>Pick a palette from the coloured dots at the bottom and choose your flowers.</p></li>
+      <li><span class="n">5</span><h3>Save it</h3><p>PNG saves a picture. SVG saves a sharp drawing. Poster mode makes a looping video.</p></li>
+      <li><span class="n">6</span><h3>Share it</h3><p>Link copies a link. Whoever opens it watches your words grow in your flowers and colours.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section id="features">
+  <div class="wrap">
+    <h2>Features</h2>
+    <p class="intro">Everything Petalpoop can do, and where to find it.</p>
+
+    <div class="feat">
+      <div class="txt"><span class="tag">Type mode</span><h3>Letters that grow</h3>
+        <p>Each letter grows its own vines, leaves and blooms. The lines gently “boil”, so the garden always feels hand-drawn and alive.</p>
+        <p>Move your mouse or finger over the garden and the flowers lean towards it. <b>Click or tap</b> to call a butterfly. <b>Double-click or double-tap</b> to leave a flower behind. It fades away after a minute.</p></div>
+      <div><div class="frame"><img src="img/hero.jpg" alt="The word petalpoop in large white serif letters wrapped in blue stems and red roses" loading="lazy" width="1600" height="950"></div></div>
+    </div>
+
+    <div class="feat">
+      <div class="txt"><span class="tag">Flowers button</span><h3>Mix your flowers</h3>
+        <p>Open <b>Flowers</b> at the bottom right and tick as many styles as you like. Each flower in the garden picks one of your choices at random, so a garden can be all roses or a wild mix. Tap <b>All</b> for every style at once, or <b>Roses only</b> to go back to the start.</p>
+        <p>Your choice is remembered next time.</p></div>
+      <div><div class="frame"><img src="img/flowers-menu.jpg" alt="The Flowers panel open over a garden, showing a grid of flower styles with several ticked" loading="lazy" width="1600" height="950"></div></div>
+    </div>
+
+    <div class="feat">
+      <div class="txt"><span class="tag">Palette dots</span><h3>Palettes</h3>
+        <p>The ten original palettes come first, each with one flower colour: Rose noir, Paper, Midnight, Citrus, Orchid, Moss, Tomato, Butter, Blush and Mono.</p>
+        <p>After them come the “mix” versions, where every garden blooms in several colours.</p></div>
+      <div><div class="frame"><img src="img/palette-mix.jpg" alt="The words hello sunshine on a dark green background with orange, yellow, pink and red flowers" loading="lazy" width="1600" height="950"></div></div>
+    </div>
+
+    <div class="feat">
+      <div class="txt"><span class="tag">+ button</span><h3>Make your own palette</h3>
+        <p>Tap the <b>+</b> at the end of the palette dots. Choose colours for the background, flowers (up to six), stems and leaves, petal detail and letters. The garden changes as you pick. Tap <b>Shuffle</b> for a surprise.</p>
+        <p>Save it and it joins the palette dots. To change or delete it later, pick your palette and tap the <b>✎</b> that takes the place of the <b>+</b>.</p></div>
+      <div><div class="frame"><img src="img/palette-maker.jpg" alt="The New palette panel with colour pickers for background, flowers, stems, petal detail and letters" loading="lazy" width="1600" height="950"></div></div>
+    </div>
+
+    <div class="feat">
+      <div class="txt"><span class="tag">Poster tab</span><h3>Posters and video</h3>
+        <p>Switch to <b>Poster</b> at the top to make a square 1080 × 1080 artwork. Type your words (up to 40 characters, with a counter so you always know) and tap <b>Regrow garden</b> for a new arrangement.</p>
+        <p>Pick a motion: <b>Breathe</b>, <b>Grow &amp; wither</b>, <b>Typed</b>, <b>Gust</b>, <b>Reach</b>, <b>Scatter</b> or <b>Visitor</b>. Then export a seamless video loop (MP4 or WebM, whichever your browser supports), or a .zip of PNG frames for video editors.</p></div>
+      <div><div class="frame"><img src="img/poster.jpg" alt="Poster mode with settings on the left and a square cream poster reading with love surrounded by red flowers" loading="lazy" width="1600" height="950"></div></div>
+    </div>
+
+    <div class="feat">
+      <div class="txt"><span class="tag">PNG · SVG · Link</span><h3>Save, keep and share</h3>
+        <p><b>PNG</b> saves a picture of what you see. <b>SVG</b> saves a drawing that stays sharp at any size, with the letters as real shapes, ready for print or design apps.</p>
+        <p>Your garden is kept in your browser, so if you refresh or come back later it grows back. Press Enter to start fresh. <b>Link</b> copies a link to your garden to send to anyone.</p></div>
+      <div><div class="frame"><img src="img/share.jpg" alt="The words see you soon in white with coral flowers and pale blue stems on a midnight blue background, and a Link copied message above the buttons" loading="lazy" width="1600" height="950"></div></div>
+    </div>
+
+    <div class="feat">
+      <div class="txt"><span class="tag">Guide</span><h3>Help and calm motion</h3>
+        <p>Tap <b>Guide</b> at the top of the app any time for this help inside the app.</p>
+        <p>Prefer things still? Switch on <b>Calm motion</b> at the top of the guide. It turns off the hand-drawn jitter, the blinking cursor, butterflies and flowers following your pointer, while the garden still grows. It is on by itself if your device is set to reduce motion.</p></div>
+      <div><div class="frame"><img src="img/in-app-guide.jpg" alt="The in-app guide with the Calm motion switch near the top" loading="lazy" width="1600" height="950"></div></div>
+    </div>
+  </div>
+</section>
+
+<section id="flowers">
+  <div class="wrap">
+    <h2>23 flower styles</h2>
+    <p class="intro">Every style is drawn in code, so it stays sharp at any size. Mix any of them.</p>
+    <ul class="chips">
+      <li>Rose</li><li>Tulip</li><li>Daisy</li><li>Poppy</li><li>Bluebell</li><li>Lavender</li><li>Lily</li><li>Hibiscus</li><li>Plumeria</li><li>Lotus</li><li>Jasmine</li><li>Geranium</li><li>Daffodil</li><li>Dandelion</li><li>Dandelion bloom</li><li>Cherry</li><li>Camellia</li><li>Chrysanthemum</li><li>Dahlia</li><li>Magnolia</li><li>Iris</li><li>Hydrangea</li><li>Peony</li>
+    </ul>
+    <div class="gallery">
+      <div class="frame"><img src="img/flowers-1.jpg" alt="The first six flower styles, rose, tulip, daisy, poppy, bluebell and lavender, each shown opening in four stages" loading="lazy" width="1200" height="900"></div>
+      <div class="frame"><img src="img/flowers-2.jpg" alt="Sixteen more flower styles from lily to peony, pink on dark green" loading="lazy" width="1200" height="920"></div>
+    </div>
+  </div>
+</section>
+
+<section id="phone">
+  <div class="wrap phone">
+    <div><h2 style="font-size:clamp(36px,6vw,64px);margin-bottom:14px">On your phone</h2>
+      <p class="intro" style="margin:0">Petalpoop works the same on a phone or tablet. Tap the garden to open the keyboard, then type. Return clears, ⌫ withers. Everything else, from flowers to posters, is in the same place.</p></div>
+    <div class="frame"><img src="img/phone.jpg" alt="Petalpoop on a phone: the word bloom in cream letters with pink flowers on dark green" loading="lazy" width="780" height="1560"></div>
+  </div>
+</section>
+
+<section id="keys">
+  <div class="wrap">
+    <h2>Keys</h2>
+    <p class="intro">Shortcuts for a keyboard.</p>
+    <table>
+      <tr><td><kbd>A–Z</kbd> <kbd>0–9</kbd></td><td>Grow letters</td></tr>
+      <tr><td><kbd>Space</kbd></td><td>Finish the word</td></tr>
+      <tr><td><kbd>Backspace</kbd></td><td>Wither the last letter</td></tr>
+      <tr><td><kbd>Enter</kbd></td><td>Clear the garden</td></tr>
+      <tr><td><kbd>⌘ S</kbd> or <kbd>Ctrl S</kbd></td><td>Save a PNG</td></tr>
+      <tr><td><kbd>⇧ ⌘ S</kbd> or <kbd>Shift Ctrl S</kbd></td><td>Save an SVG</td></tr>
+      <tr><td><kbd>Esc</kbd></td><td>Close a panel or the guide</td></tr>
+    </table>
+  </div>
+</section>
+
+<section id="faq">
+  <div class="wrap faq">
+    <h2>Questions</h2>
+    <p class="intro">The things people ask most.</p>
+    <details><summary>Do I need to install anything?</summary><p>No. Petalpoop is a single web page that runs in any modern browser on a computer, phone or tablet. <a href="https://petalpoop.github.io/" target="_blank" rel="noopener">Open it online</a> and start typing.</p></details>
+    <details><summary>Does it work offline?</summary><p>A copy saved on your device does. It is a single file with its fonts built in, so it needs no internet at all. The online version needs a connection to open.</p></details>
+    <details><summary>How do I type on my phone?</summary><p>Tap anywhere on the garden and the keyboard opens. Tap the garden again if it closes.</p></details>
+    <details><summary>Where are my palettes and flower choices saved?</summary><p>In your browser on that device. They don’t move to other devices or browsers, and clearing your browser’s site data removes them.</p></details>
+    <details><summary>Why won’t the video export?</summary><p>Some browsers can’t record video. Use PNG frames instead and join them in any video editor. If you switch to another tab while it records, the recording pauses and carries on when you come back, so the video stays smooth.</p></details>
+    <details><summary>Why is my poster text cut short?</summary><p>Posters fit up to 40 characters so the garden has room to grow around the words. A counter above the Words box shows how many you’ve used, and a note tells you if longer text from Type mode was shortened. For longer text, use Type mode and save a PNG or SVG.</p></details>
+    <details><summary>It feels slow with a lot of text. What can I do?</summary><p>Flowers with many petals, like chrysanthemum, dahlia and hydrangea, take more drawing. Pick fewer or simpler styles, or clear the garden with Enter.</p></details>
+    <details><summary>How do I share my garden?</summary><p>Tap Link to copy a link, then send it to anyone. When they open it, your words grow again in your flowers and colours. Links made on the Petalpoop website open there. A link made from a copy saved only on your computer can’t be opened by other people.</p></details>
+    <details><summary>How do I save a picture or video online?</summary><p>Tap PNG, SVG or a video export and the file downloads, just like on your computer. If Petalpoop is opened inside another app’s preview, the file may open on screen instead: press and hold it (phone) or right-click it (computer) to save. PNG frames (.zip) can’t be saved that way.</p></details>
+    <details><summary>My garden came back after I refreshed. How do I start again?</summary><p>That’s on purpose, so you never lose your words. Press Enter (return on a phone) to clear the garden and start fresh.</p></details>
+    <details><summary>Can I make it calmer?</summary><p>Yes. Open the Guide in the app and switch on Calm motion. It stops the jitter, blinking and butterflies. It is already on if your device is set to reduce motion.</p></details>
+    <details><summary>Can I use what I make?</summary><p>Yes. The pictures, drawings and videos you export are yours to keep and share.</p></details>
+  </div>
+</section>
+
+<section id="credits">
+  <div class="wrap credits">
+    <p class="made">Made by <span>Collins</span>.</p>
+    <div>
+      <p>Letters are set in Playfair Display by Claus Eggers Sørensen. The interface uses DM Mono by Colophon Foundry. Both are free under the SIL Open Font License and are built into Petalpoop, so it works offline.</p>
+      <p>Inspired by Type Garden by Akshat Agarwal.</p>
+    </div>
+  </div>
+</section>
+
+<footer><div class="wrap">Petalpoop · made by Collins · a garden that grows from your words.</div></footer>
+</body>
+</html>
