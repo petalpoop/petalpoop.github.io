@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://petalpoop.github.io/sitemap.xml
