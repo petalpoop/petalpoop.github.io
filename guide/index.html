@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Petalpoop guide · how to use it</title>
-<meta name="description" content="How to use Petalpoop, a typing toy where every letter you type sprouts stems, leaves and flowers. Steps, features, flower styles, palettes, posters, exports and questions. Made by Collins.">
+<meta name="description" content="How to use Petalpoop, a typing toy where every letter you type sprouts stems, leaves and flowers. Steps, features, flower styles, palettes, posters, exports and questions. Made by GAU.">
 <meta name="theme-color" content="#000000">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23000'/%3E%3Cg fill='%23FF1400' transform='translate(32 32)'%3E%3Cellipse rx='8' ry='13' cy='-12' transform='rotate(0)'/%3E%3Cellipse rx='8' ry='13' cy='-12' transform='rotate(72)'/%3E%3Cellipse rx='8' ry='13' cy='-12' transform='rotate(144)'/%3E%3Cellipse rx='8' ry='13' cy='-12' transform='rotate(216)'/%3E%3Cellipse rx='8' ry='13' cy='-12' transform='rotate(288)'/%3E%3C/g%3E%3Ccircle cx='32' cy='32' r='6' fill='%23FFC4D0'/%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="/icon-180.png">
@@ -12,7 +12,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Petalpoop">
 <meta property="og:title" content="Petalpoop guide">
-<meta property="og:description" content="How to use Petalpoop, a typing toy where every letter you type sprouts stems, leaves and flowers. Steps, features, flower styles, palettes, posters, exports and questions. Made by Collins.">
+<meta property="og:description" content="How to use Petalpoop, a typing toy where every letter you type sprouts stems, leaves and flowers. Steps, features, flower styles, palettes, posters, exports and questions. Made by GAU.">
 <meta property="og:url" content="https://petalpoop.github.io/guide/">
 <meta property="og:image" content="https://petalpoop.github.io/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
@@ -21,7 +21,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Petalpoop">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "Petalpoop guide", "url": "https://petalpoop.github.io/guide/", "description": "How to use Petalpoop: steps, features, flower styles, palettes, posters, saving and questions.", "author": {"@type": "Person", "name": "Collins"}, "about": {"@type": "WebApplication", "name": "Petalpoop", "url": "https://petalpoop.github.io/"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "Petalpoop guide", "url": "https://petalpoop.github.io/guide/", "description": "How to use Petalpoop: steps, features, flower styles, palettes, posters, saving and questions.", "author": {"@type": "Person", "name": "GAU"}, "about": {"@type": "WebApplication", "name": "Petalpoop", "url": "https://petalpoop.github.io/"}}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
@@ -71,6 +71,7 @@ section>.wrap>h2{font-size:clamp(36px,6vw,64px);margin-bottom:12px}
 .steps .n{font-family:'Playfair Display',Georgia,serif;font-size:44px;line-height:1;color:var(--red);display:block;margin-bottom:12px}
 .steps h3{font-size:22px;margin-bottom:6px}
 .steps p{margin:0;color:var(--dim);font-size:15px}
+@media (max-width:520px){.steps{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.steps li{padding:14px 14px 16px}.steps .n{font-size:30px;margin-bottom:8px}.steps h3{font-size:19px}.steps p{font-size:13px}}
 .feat{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,4vw,56px);align-items:center;margin-top:clamp(44px,6vw,72px)}
 .feat:nth-of-type(even){grid-template-columns:minmax(0,7fr) minmax(0,5fr)}
 .feat:nth-of-type(even) .txt{order:2}
@@ -119,24 +120,23 @@ footer{border-top:1px solid var(--line);padding:28px 0 40px;font-size:13px;color
 <header class="hero" id="top">
   <div class="wrap">
     <h1>Type a word.<br>Watch it <span>grow.</span></h1>
-    <p>Petalpoop turns your words into a living garden. Every letter you type sprouts stems, leaves and flowers that bloom as you write. Make one from your name, a message or a poem, then save it as a picture or a looping video.</p>
+    <p>Every letter you type sprouts stems, leaves and flowers. Save it as a picture or a looping video.</p>
     <a class="try" href="https://petalpoop.github.io/" target="_blank" rel="noopener">Try Petalpoop <span aria-hidden="true">→</span></a>
     <div class="frame"><video src="img/demo.mp4" poster="img/hero.jpg" autoplay muted loop playsinline aria-label="Typing “type a word watch it grow” as stems and roses grow around the letters"></video></div>
-    <p class="cap">Typing in Petalpoop, in real time.</p>
   </div>
 </header>
 
 <section id="start">
   <div class="wrap">
     <h2>How to use it</h2>
-    <p class="intro">Open Petalpoop in any modern browser on a computer, phone or tablet. There is nothing to install and no account to make.</p>
+    <p class="intro">Works in any browser. Nothing to install.</p>
     <ol class="steps">
-      <li><span class="n">1</span><h3>Start typing</h3><p>On a computer, just type. On a phone or tablet, tap the garden to bring up the keyboard.</p></li>
-      <li><span class="n">2</span><h3>Finish a word</h3><p>Press space. The last letter sends out a final flourish of stems and flowers, and the next word starts fresh.</p></li>
-      <li><span class="n">3</span><h3>Change your mind</h3><p>Backspace makes the last letter wither away. Enter clears the whole garden.</p></li>
-      <li><span class="n">4</span><h3>Make it yours</h3><p>Pick a palette from the coloured dots at the bottom and choose your flowers.</p></li>
-      <li><span class="n">5</span><h3>Save it</h3><p>PNG saves a picture. On a computer, SVG saves a sharp drawing. Poster mode makes a looping video.</p></li>
-      <li><span class="n">6</span><h3>Share it</h3><p>Link copies a link. Whoever opens it watches your words grow in your flowers and colours.</p></li>
+      <li><span class="n">1</span><h3>Type</h3><p>On a phone, tap the garden to open the keyboard.</p></li>
+      <li><span class="n">2</span><h3>Space</h3><p>Finishes the word with a last burst of flowers.</p></li>
+      <li><span class="n">3</span><h3>Undo</h3><p>Backspace withers a letter. Enter clears it all.</p></li>
+      <li><span class="n">4</span><h3>Style</h3><p>Pick colours from the dots and flowers from Flowers.</p></li>
+      <li><span class="n">5</span><h3>Save</h3><p>PNG for a picture. Poster for a looping video.</p></li>
+      <li><span class="n">6</span><h3>Share</h3><p>Link copies a link that regrows your garden.</p></li>
     </ol>
   </div>
 </section>
@@ -144,55 +144,35 @@ footer{border-top:1px solid var(--line);padding:28px 0 40px;font-size:13px;color
 <section id="features">
   <div class="wrap">
     <h2>Features</h2>
-    <p class="intro">Everything Petalpoop can do, and where to find it.</p>
 
     <div class="feat">
       <div class="txt"><span class="tag">Type mode</span><h3>Letters that grow</h3>
-        <p>Each letter grows its own vines, leaves and blooms. The lines gently “boil”, so the garden always feels hand-drawn and alive.</p>
-        <p>Move your mouse or finger over the garden and the flowers lean towards it. <b>Click or tap</b> to call a butterfly. <b>Double-click or double-tap</b> to leave a flower behind. It fades away after a minute.</p></div>
+        <p>Flowers lean towards your finger. <b>Tap</b> for a butterfly, <b>double-tap</b> to plant a flower.</p></div>
       <div><div class="frame"><img src="img/hero.jpg" alt="The word petalpoop in large white serif letters wrapped in blue stems and red roses" loading="lazy" width="1600" height="950"></div></div>
     </div>
 
     <div class="feat">
       <div class="txt"><span class="tag">Flowers button</span><h3>Mix your flowers</h3>
-        <p>Open <b>Flowers</b> at the bottom right and tick as many styles as you like. Each flower in the garden picks one of your choices at random, so a garden can be all roses or a wild mix. Tap <b>All</b> for every style at once, or <b>Roses only</b> to go back to the start.</p>
-        <p>Your choice is remembered next time.</p></div>
+        <p>Tick any of the 23 styles. Each flower picks one at random.</p></div>
       <div><div class="frame"><img src="img/flowers-menu.jpg" alt="The Flowers panel open over a garden, showing a grid of flower styles with several ticked" loading="lazy" width="1600" height="950"></div></div>
     </div>
 
     <div class="feat">
       <div class="txt"><span class="tag">Palette dots</span><h3>Palettes</h3>
-        <p>The ten original palettes come first, each with one flower colour: Rose noir, Paper, Midnight, Citrus, Orchid, Moss, Tomato, Butter, Blush and Mono.</p>
-        <p>After them come the “mix” versions, where every garden blooms in several colours.</p></div>
+        <p>Ten single-colour palettes, then “mix” versions with many colours. Tap <b>+</b> to make your own.</p></div>
       <div><div class="frame"><img src="img/palette-mix.jpg" alt="The words hello sunshine on a dark green background with orange, yellow, pink and red flowers" loading="lazy" width="1600" height="950"></div></div>
     </div>
 
     <div class="feat">
-      <div class="txt"><span class="tag">+ button</span><h3>Make your own palette</h3>
-        <p>Tap the <b>+</b> at the end of the palette dots. Choose colours for the background, flowers (up to six), stems and leaves, petal detail and letters. The garden changes as you pick. Tap <b>Shuffle</b> for a surprise.</p>
-        <p>Save it and it joins the palette dots. To change or delete it later, pick your palette and tap the <b>✎</b> that takes the place of the <b>+</b>.</p></div>
-      <div><div class="frame"><img src="img/palette-maker.jpg" alt="The New palette panel with colour pickers for background, flowers, stems, petal detail and letters" loading="lazy" width="1600" height="950"></div></div>
-    </div>
-
-    <div class="feat">
       <div class="txt"><span class="tag">Poster tab</span><h3>Posters and video</h3>
-        <p>Switch to <b>Poster</b> at the top to make a square 1080 × 1080 artwork. Type your words (up to 40 characters, with a counter so you always know) and tap <b>Regrow garden</b> for a new arrangement.</p>
-        <p>Pick a motion: <b>Breathe</b>, <b>Grow &amp; wither</b>, <b>Typed</b>, <b>Gust</b>, <b>Reach</b>, <b>Scatter</b> or <b>Visitor</b>. Then export a seamless video loop (MP4 or WebM, whichever your browser supports), or tap Pick a frame to slide along the loop, like choosing a Live Photo’s key photo, and save the moment you like as a picture. On a computer you can also save every frame in a .zip for video editors.</p></div>
+        <p>A square poster with a motion of your choice. Export the loop as a video, or <b>Pick a frame</b> to save one moment.</p></div>
       <div><div class="frame"><img src="img/poster.jpg" alt="Poster mode with settings on the left and a square cream poster reading with love surrounded by red flowers" loading="lazy" width="1600" height="950"></div></div>
     </div>
 
     <div class="feat">
-      <div class="txt"><span class="tag">PNG · SVG · Link</span><h3>Save, keep and share</h3>
-        <p><b>PNG</b> saves a picture of what you see. On computers, <b>SVG</b> saves a drawing that stays sharp at any size, with the letters as real shapes, ready for print or design apps like Inkscape. Phones don’t show the SVG button, since they have no app to open it.</p>
-        <p>Your garden is kept in your browser, so if you refresh or come back later it grows back. Press Enter to start fresh. <b>Link</b> copies a link to your garden to send to anyone.</p></div>
+      <div class="txt"><span class="tag">PNG · Link</span><h3>Save and share</h3>
+        <p>Your garden grows back when you return. On computers, <b>SVG</b> saves a sharp drawing for design apps.</p></div>
       <div><div class="frame"><img src="img/share.jpg" alt="The words see you soon in white with coral flowers and pale blue stems on a midnight blue background, and a Link copied message above the buttons" loading="lazy" width="1600" height="950"></div></div>
-    </div>
-
-    <div class="feat">
-      <div class="txt"><span class="tag">Guide</span><h3>Help and calm motion</h3>
-        <p>Tap <b>Guide</b> at the top of the app any time to open this guide right inside Petalpoop.</p>
-        <p>Prefer things still? Switch on <b>Calm motion</b> in the bar at the top of the guide in the app. It turns off the hand-drawn jitter, the blinking cursor, butterflies and flowers following your pointer, while the garden still grows. It is on by itself if your device is set to reduce motion.</p></div>
-      <div><div class="frame"><img src="img/in-app-guide.jpg" alt="This guide open inside Petalpoop, with the Calm motion switch and Close button in the bar at the top" loading="lazy" width="1600" height="950"></div></div>
     </div>
   </div>
 </section>
@@ -200,7 +180,6 @@ footer{border-top:1px solid var(--line);padding:28px 0 40px;font-size:13px;color
 <section id="flowers">
   <div class="wrap">
     <h2>23 flower styles</h2>
-    <p class="intro">Every style is drawn in code, so it stays sharp at any size. Mix any of them.</p>
     <ul class="chips">
       <li>Rose</li><li>Tulip</li><li>Daisy</li><li>Poppy</li><li>Bluebell</li><li>Lavender</li><li>Lily</li><li>Hibiscus</li><li>Plumeria</li><li>Lotus</li><li>Jasmine</li><li>Geranium</li><li>Daffodil</li><li>Dandelion</li><li>Dandelion bloom</li><li>Cherry</li><li>Camellia</li><li>Chrysanthemum</li><li>Dahlia</li><li>Magnolia</li><li>Iris</li><li>Hydrangea</li><li>Peony</li>
     </ul>
@@ -211,26 +190,16 @@ footer{border-top:1px solid var(--line);padding:28px 0 40px;font-size:13px;color
   </div>
 </section>
 
-<section id="phone">
-  <div class="wrap phone">
-    <div><h2 style="font-size:clamp(36px,6vw,64px);margin-bottom:14px">On your phone</h2>
-      <p class="intro" style="margin:0">Petalpoop works the same on a phone or tablet. Tap the garden to open the keyboard, then type. Return clears, ⌫ withers. Everything else, from flowers to posters, is in the same place.</p></div>
-    <div class="frame"><img src="img/phone.jpg" alt="Petalpoop on a phone: the word bloom in cream letters with pink flowers on dark green" loading="lazy" width="780" height="1560"></div>
-  </div>
-</section>
-
 <section id="keys">
   <div class="wrap">
     <h2>Keys</h2>
-    <p class="intro">Shortcuts for a keyboard.</p>
     <table>
-      <tr><td><kbd>A–Z</kbd> <kbd>0–9</kbd></td><td>Grow letters</td></tr>
       <tr><td><kbd>Space</kbd></td><td>Finish the word</td></tr>
-      <tr><td><kbd>Backspace</kbd></td><td>Wither the last letter</td></tr>
+      <tr><td><kbd>Backspace</kbd></td><td>Wither a letter</td></tr>
       <tr><td><kbd>Enter</kbd></td><td>Clear the garden</td></tr>
-      <tr><td><kbd>⌘ S</kbd> or <kbd>Ctrl S</kbd></td><td>Save a PNG</td></tr>
-      <tr><td><kbd>⇧ ⌘ S</kbd> or <kbd>Shift Ctrl S</kbd></td><td>Save an SVG</td></tr>
-      <tr><td><kbd>Esc</kbd></td><td>Close a panel or the guide</td></tr>
+      <tr><td><kbd>⌘ S</kbd> / <kbd>Ctrl S</kbd></td><td>Save a PNG</td></tr>
+      <tr><td><kbd>⇧ ⌘ S</kbd> / <kbd>Shift Ctrl S</kbd></td><td>Save an SVG</td></tr>
+      <tr><td><kbd>Esc</kbd></td><td>Close a panel</td></tr>
     </table>
   </div>
 </section>
@@ -238,33 +207,26 @@ footer{border-top:1px solid var(--line);padding:28px 0 40px;font-size:13px;color
 <section id="faq">
   <div class="wrap faq">
     <h2>Questions</h2>
-    <p class="intro">The things people ask most.</p>
-    <details><summary>Do I need to install anything?</summary><p>No. Petalpoop is a single web page that runs in any modern browser on a computer, phone or tablet. <a href="https://petalpoop.github.io/" target="_blank" rel="noopener">Open it online</a> and start typing.</p></details>
-    <details><summary>How do I put Petalpoop on my home screen?</summary><p>On iPhone or iPad, open petalpoop.github.io in Safari, tap the Share button, then Add to Home Screen. On Android, open it in Chrome, tap the ⋮ menu, then Add to Home screen or Install app. Petalpoop then opens full screen with its own flower icon, and works without internet after your first visit.</p></details>
-    <details><summary>Does it work offline?</summary><p>Yes. Once you have opened Petalpoop online, your browser keeps a copy, so it opens and works without internet, especially if you add it to your home screen. A copy of the file saved on your device works offline too, because its fonts are built in.</p></details>
-    <details><summary>How do I type on my phone?</summary><p>Tap anywhere on the garden and the keyboard opens. Tap the garden again if it closes.</p></details>
-    <details><summary>Where are my palettes and flower choices saved?</summary><p>In your browser on that device. They don’t move to other devices or browsers, and clearing your browser’s site data removes them.</p></details>
-    <details><summary>Why won’t the video export?</summary><p>Some browsers can’t record video. Use Pick a frame to save your favourite moment as a picture instead. If you switch to another tab while it records, the recording pauses and carries on when you come back, so the video stays smooth.</p></details>
-    <details><summary>Why is my poster text cut short?</summary><p>Posters fit up to 40 characters so the garden has room to grow around the words. A counter above the Words box shows how many you’ve used, and a note tells you if longer text from Type mode was shortened. For longer text, use Type mode and save a PNG or SVG.</p></details>
-    <details><summary>It feels slow with a lot of text. What can I do?</summary><p>Flowers with many petals, like chrysanthemum, dahlia and hydrangea, take more drawing. Pick fewer or simpler styles, or clear the garden with Enter.</p></details>
-    <details><summary>How do I share my garden?</summary><p>Tap Link to copy a link, then send it to anyone. When they open it, your words grow again in your flowers and colours. The link opens on the Petalpoop website, even if you made it from a copy saved on your computer.</p></details>
-    <details><summary>How do I save to my phone’s photos?</summary><p>On iPhone and iPad, tap PNG (or export a video in Poster mode), then tap <b>Save to Photos</b> and choose Save Image or Save Video. It goes straight into your Photos. On Android, saved pictures and videos appear in your Gallery or Google Photos under Downloads. In Poster mode, Pick a frame saves one moment of the loop the same way. SVG drawings are for design apps like Inkscape, so the SVG button only shows on computers.</p></details>
-    <details><summary>My garden came back after I refreshed. How do I start again?</summary><p>That’s on purpose, so you never lose your words. Press Enter (return on a phone) to clear the garden and start fresh.</p></details>
-    <details><summary>Can I make it calmer?</summary><p>Yes. Open the Guide in the app and switch on Calm motion. It stops the jitter, blinking and butterflies. It is already on if your device is set to reduce motion.</p></details>
-    <details><summary>Can I use what I make?</summary><p>Yes. The pictures, drawings and videos you export are yours to keep and share.</p></details>
+    <details><summary>How do I save to my photos?</summary><p>Tap PNG, then <b>Save to Photos</b>. On Android it goes to Gallery, under Downloads.</p></details>
+    <details><summary>How do I add it to my home screen?</summary><p>iPhone: Share, then Add to Home Screen. Android: ⋮ menu, then Install app.</p></details>
+    <details><summary>Does it work offline?</summary><p>Yes, after your first visit.</p></details>
+    <details><summary>How do I start again?</summary><p>Press Enter (return on a phone).</p></details>
+    <details><summary>The video won’t export.</summary><p>Some browsers can’t record video. Use Pick a frame instead.</p></details>
+    <details><summary>Can I make it calmer?</summary><p>Switch on Calm motion at the top of this guide in the app.</p></details>
+    <details><summary>Can I use what I make?</summary><p>Yes, it’s yours.</p></details>
   </div>
 </section>
 
 <section id="credits">
   <div class="wrap credits">
-    <p class="made">Made by <span>Collins</span>.</p>
+    <p class="made">Made by <span>GAU</span>.</p>
     <div>
-      <p>Letters are set in Playfair Display by Claus Eggers Sørensen. The interface uses DM Mono by Colophon Foundry. Both are free under the SIL Open Font License and are built into Petalpoop, so it works offline.</p>
+      <p>Fonts: Playfair Display and DM Mono (SIL Open Font License).</p>
       <p>Inspired by Type Garden by Akshat Agarwal.</p>
     </div>
   </div>
 </section>
 
-<footer><div class="wrap">Petalpoop · made by Collins · a garden that grows from your words.</div></footer>
+<footer><div class="wrap">Petalpoop · made by GAU</div></footer>
 </body>
 </html>

@@ -26,7 +26,7 @@ Petalpoop turns your words into a living garden. Every letter you type sprouts s
 
 ## Credits
 
-Made by Collins.
+Made by GAU.
 
 Letters are set in Playfair Display by Claus Eggers Sørensen. The interface uses DM Mono by Colophon Foundry. Both are under the SIL Open Font License; see `fonts-licenses/`.
 

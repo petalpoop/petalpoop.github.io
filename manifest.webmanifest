@@ -1,7 +1,7 @@
 {
   "name": "Petalpoop",
   "short_name": "Petalpoop",
-  "description": "Type a word and watch it bloom. Every letter sprouts stems, leaves and flowers. Made by Collins.",
+  "description": "Type a word and watch it bloom. Every letter sprouts stems, leaves and flowers. Made by GAU.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
