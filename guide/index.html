@@ -21,7 +21,15 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+<script>
+/* Opened from the Guide button inside Petalpoop: hide the "Try it" buttons, and let Esc close the guide */
+if (/[?&]in-app\b/.test(location.search) && window.parent !== window) {
+  document.documentElement.classList.add('in-app');
+  addEventListener('keydown', function (e) { if (e.key === 'Escape') parent.postMessage('petalpoop:close-guide', '*'); });
+}
+</script>
 <style>
+.in-app .try{display:none!important}
 :root{color-scheme:dark;--bg:#000;--ink:#E6E6E6;--dim:#9A9A9A;--line:#1F1F1F;--red:#FF1400;--blue:#3257FF;--pink:#FFB4A8}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:72px;scroll-behavior:smooth}
@@ -177,9 +185,9 @@ footer{border-top:1px solid var(--line);padding:28px 0 40px;font-size:13px;color
 
     <div class="feat">
       <div class="txt"><span class="tag">Guide</span><h3>Help and calm motion</h3>
-        <p>Tap <b>Guide</b> at the top of the app any time for this help inside the app.</p>
-        <p>Prefer things still? Switch on <b>Calm motion</b> at the top of the guide. It turns off the hand-drawn jitter, the blinking cursor, butterflies and flowers following your pointer, while the garden still grows. It is on by itself if your device is set to reduce motion.</p></div>
-      <div><div class="frame"><img src="img/in-app-guide.jpg" alt="The in-app guide with the Calm motion switch near the top" loading="lazy" width="1600" height="950"></div></div>
+        <p>Tap <b>Guide</b> at the top of the app any time to open this guide right inside Petalpoop.</p>
+        <p>Prefer things still? Switch on <b>Calm motion</b> in the bar at the top of the guide in the app. It turns off the hand-drawn jitter, the blinking cursor, butterflies and flowers following your pointer, while the garden still grows. It is on by itself if your device is set to reduce motion.</p></div>
+      <div><div class="frame"><img src="img/in-app-guide.jpg" alt="This guide open inside Petalpoop, with the Calm motion switch and Close button in the bar at the top" loading="lazy" width="1600" height="950"></div></div>
     </div>
   </div>
 </section>
