@@ -44,6 +44,7 @@ html[data-touch] [data-tg="app"]{touch-action:none;top:var(--tg-top,0px)!importa
 [data-tg="bar"]{left:calc(24px + env(safe-area-inset-left))!important;right:calc(24px + env(safe-area-inset-right))!important;bottom:calc(20px + env(safe-area-inset-bottom))!important}
 [data-tg="coarse"]{display:none}
 @media (pointer:coarse){[data-tg="fine"]{display:none}[data-tg="coarse"]{display:inline}}
+@media (pointer:coarse) and (hover:none){#svg{display:none!important}#png{margin-left:auto}}
 @media (max-width:600px){
   [data-tg="bar"]{left:calc(16px + env(safe-area-inset-left))!important;right:calc(16px + env(safe-area-inset-right))!important;bottom:calc(14px + env(safe-area-inset-bottom))!important;gap:10px!important}
   [data-tg="hints"]{gap:12px!important;font-size:11px}
@@ -250,7 +251,7 @@ input.tg-col::-moz-color-swatch{border:0;border-radius:50%}
       <li><b>Press backspace</b> to make the last letter wither away.</li>
       <li><b>Press enter</b> (return on a phone) to clear the garden and start again.</li>
       <li><b>Pick a palette</b> from the coloured dots at the bottom, and choose your <b>Flowers</b>.</li>
-      <li><b>Save it</b> with <b>PNG</b> (a picture) or <b>SVG</b> (a sharp, scalable drawing). For a moving loop, switch to <b>Poster</b> at the top.</li>
+      <li><b>Save it</b> with <b>PNG</b> (a picture) or, on a computer, <b>SVG</b> (a sharp, scalable drawing). For a moving loop, switch to <b>Poster</b> at the top.</li>
       <li><b>Share it</b> with <b>Link</b>. It copies a link that regrows your words, flowers and palette for whoever opens it.</li>
     </ol>
 
@@ -262,7 +263,7 @@ input.tg-col::-moz-color-swatch{border:0;border-radius:50%}
       <dt>Palettes</dt><dd>Ten original palettes come first, each with one flower colour. Below them are “mix” versions with several flower colours per garden.</dd>
       <dt>Make your own palette</dt><dd>Tap the <b>+</b> at the end of the palette dots. Pick colours for the background, flowers (up to six), stems and leaves, petal detail and letters, or tap <b>Shuffle</b> for a surprise. Your palettes are saved. To change or delete one, pick it and tap the <b>✎</b> that takes the place of the <b>+</b>.</dd>
       <dt>Poster mode</dt><dd>Switch to <b>Poster</b> to make a square 1080 × 1080 artwork. Type your words (up to 40 characters, with a counter), tap <b>Regrow garden</b> for a new arrangement, and pick a motion: Breathe, Grow &amp; wither, Typed, Gust, Reach, Scatter or Visitor.</dd>
-      <dt>Export</dt><dd><b>PNG</b> saves a picture of the screen. <b>SVG</b> saves a drawing that stays sharp at any size, with the letters as real shapes, ready for print or design apps. In Poster mode, <b>Export loop</b> records a seamless video loop (MP4 or WebM, whichever your browser supports), and <b>Pick a frame</b> lets you slide along the loop, like choosing a Live Photo’s key photo, and save the moment you like as a picture. On a computer you can also save every frame in a .zip for video editors.</dd>
+      <dt>Export</dt><dd><b>PNG</b> saves a picture of the screen. On computers, <b>SVG</b> saves a drawing that stays sharp at any size, with the letters as real shapes, ready for print or design apps. In Poster mode, <b>Export loop</b> records a seamless video loop (MP4 or WebM, whichever your browser supports), and <b>Pick a frame</b> lets you slide along the loop, like choosing a Live Photo’s key photo, and save the moment you like as a picture. On a computer you can also save every frame in a .zip for video editors.</dd>
       <dt>Keeps your garden</dt><dd>Your words, flowers, palette and your own palettes are kept in this browser. Refresh or come back later and your garden grows back. Press enter to start fresh.</dd>
       <dt>Share a link</dt><dd><b>Link</b> copies a link to your garden. Whoever opens it watches your words grow in your flowers and colours.</dd>
       <dt>Calm motion</dt><dd>Prefer things still? Switch on <b>Calm motion</b> at the top of this guide. It follows your device’s reduce-motion setting to begin with.</dd>
@@ -284,7 +285,7 @@ input.tg-col::-moz-color-swatch{border:0;border-radius:50%}
     <details><summary>Does it work offline?</summary><p>Yes. Once you have opened Petalpoop online, your browser keeps a copy, so it opens and works without internet, especially if you add it to your home screen. A copy of the file saved on your device works offline too, because its fonts are built in.</p></details>
     <details><summary>How do I type on my phone?</summary><p>Tap anywhere on the garden and the keyboard opens. Tap the garden again if it closes.</p></details>
     <details><summary>Where are my palettes and flower choices saved?</summary><p>In this browser on this device. They don’t move to other devices or browsers, and clearing your browser’s site data removes them.</p></details>
-    <details><summary>How do I save to my phone’s photos?</summary><p>On iPhone and iPad, tap PNG (or export a video in Poster mode), then tap <b>Save to Photos</b> and choose Save Image or Save Video. It goes straight into your Photos. On Android, saved pictures and videos appear in your Gallery or Google Photos under Downloads. In Poster mode, <b>Pick a frame</b> saves one moment of the loop the same way. SVG drawings are for print and design apps, so they save to Files (or Downloads) rather than Photos.</p></details>
+    <details><summary>How do I save to my phone’s photos?</summary><p>On iPhone and iPad, tap PNG (or export a video in Poster mode), then tap <b>Save to Photos</b> and choose Save Image or Save Video. It goes straight into your Photos. On Android, saved pictures and videos appear in your Gallery or Google Photos under Downloads. In Poster mode, <b>Pick a frame</b> saves one moment of the loop the same way. SVG drawings are for design apps like Inkscape, so the SVG button only shows on computers.</p></details>
     <details><summary>Why won’t the video export?</summary><p>Some browsers can’t record video. Use <b>Pick a frame</b> to save your favourite moment as a picture instead. If you switch to another tab while it records, the recording pauses and carries on when you come back, so the video stays smooth.</p></details>
     <details><summary>Why is my poster text cut short?</summary><p>Posters fit up to 40 characters so the garden has room to grow around the words. The counter above the Words box shows how many you’ve used, and a note tells you if longer text from Type mode was shortened. For longer text, use Type mode and save a PNG or SVG.</p></details>
     <details><summary>It feels slow with a lot of text. What can I do?</summary><p>Flowers with many petals, like chrysanthemum, dahlia and hydrangea, take more drawing. Pick fewer or simpler styles, or clear the garden with enter.</p></details>
