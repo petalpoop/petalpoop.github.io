@@ -1867,7 +1867,7 @@ class Petalpoop {
     this.guide = true; this.fpop = false; if (this.mk) this.closeMaker(); this.ui();
     if (this.inp.current) this.inp.current.blur();
     const web = this.webGuide(); g.classList.toggle('web', web);
-    if (web) { const f = document.getElementById('gframe'); if (!f.src) { f.src = this.GUIDE_URL; clearTimeout(this._gft); this._gft = setTimeout(() => { if (!this._gfl) g.classList.remove('web'); }, 9000); } }
+    if (web) { const f = document.getElementById('gframe'); if (!f.src) { f.src = this.GUIDE_URL; clearTimeout(this._gft); this._gft = setTimeout(() => { if (!this._gfl && navigator.onLine === false) g.classList.remove('web'); }, 15000); } }
     g.hidden = false; g.scrollTop = 0; document.getElementById(web ? 'gclose2' : 'gclose').focus({ preventScroll: true });
   }
   // the guide lives on the website; this file keeps a built-in copy for when there's no internet
@@ -2004,7 +2004,8 @@ $('gclose').addEventListener('click', () => app.closeGuide());
 $('gclose2').addEventListener('click', () => app.closeGuide());
 $('gcalm2').addEventListener('click', () => app.setCalm(!app.state.calm));
 $('gframe').addEventListener('load', () => { app._gfl = true; });
-window.addEventListener('message', e => { if (e.origin === 'https://petalpoop.github.io' && e.data === 'petalpoop:close-guide' && app.guide) app.closeGuide(); });
+window.addEventListener('message', e => { if (e.origin !== 'https://petalpoop.github.io') return; if (e.data === 'petalpoop:guide-ready') { app._gfl = true; if (app.guide && app.webGuide()) $('guide').classList.add('web'); } else if (e.data === 'petalpoop:close-guide' && app.guide) app.closeGuide(); });
+window.addEventListener('offline', () => { if (app.guide && !app._gfl) $('guide').classList.remove('web'); });
 $('fclose').addEventListener('click', e => { e.stopPropagation(); app.closeFile(); });
 $('filebox').addEventListener('pointerdown', e => e.stopPropagation());
 $('filebox').addEventListener('click', e => { if (e.target.id === 'filebox') app.closeFile(); });

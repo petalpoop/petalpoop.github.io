@@ -25,6 +25,7 @@
 /* Opened from the Guide button inside Petalpoop: hide the "Try it" buttons, and let Esc close the guide */
 if (/[?&]in-app\b/.test(location.search) && window.parent !== window) {
   document.documentElement.classList.add('in-app');
+  parent.postMessage('petalpoop:guide-ready', '*');
   addEventListener('keydown', function (e) { if (e.key === 'Escape') parent.postMessage('petalpoop:close-guide', '*'); });
 }
 </script>
