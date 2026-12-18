@@ -61,7 +61,7 @@ html[data-touch] [data-tg="app"]{touch-action:none;top:var(--tg-top,0px)!importa
   [data-tg="poster"]:not([hidden]){display:flex!important;flex-direction:column;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y}
   [data-tg="poster"]::before{content:"";order:-2;position:sticky;top:0;flex:none;height:calc(60px + env(safe-area-inset-top));margin-bottom:calc(-60px - env(safe-area-inset-top));background:linear-gradient(#000 62%,rgba(0,0,0,0));z-index:4;pointer-events:none}
   [data-tg="stage"]{order:-1;flex:none;padding:calc(64px + env(safe-area-inset-top)) 16px 12px!important}
-  [data-tg="pcanvas"]{width:100%!important;max-width:520px}
+  [data-tg="pcanvas"]{width:100%!important;max-width:min(520px,var(--pmax,520px))}
   [data-tg="panel"]{flex:none;border-right:0!important;border-top:1px solid #1E1E1E;overflow:visible!important;padding:20px 16px calc(32px + env(safe-area-inset-bottom))!important}
 }
 /* hover / focus states (were style-hover / style-focus in the original) */
@@ -227,7 +227,8 @@ input.tg-col::-moz-color-swatch{border:0;border-radius:50%}
         <div id="ppal" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px"></div>
       </div>
       <div style="display:flex;flex-direction:column;gap:10px;border-top:1px solid #1E1E1E;padding-top:20px">
-        <div style="color:#8C8C8C;text-transform:uppercase;font-size:11px;letter-spacing:0.08em">Export · 1080 × 1080 loop</div>
+        <div id="explbl" style="color:#8C8C8C;text-transform:uppercase;font-size:11px;letter-spacing:0.08em">Export · 1080 × 1080 loop</div>
+        <div id="ratios" role="radiogroup" aria-label="Size" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px"></div>
         <button id="vid" style="background:#FFFFFF;border:0;color:#000;font:inherit;font-weight:500;padding:12px 14px;border-radius:999px;cursor:pointer"></button>
         <button id="vsnd" type="button" role="switch" aria-checked="true" style="align-self:center;background:none;border:0;color:#BDBDBD;font:inherit;font-size:12px;padding:2px 6px;cursor:pointer">♪ Sound in video · on</button>
         <button id="frames" class="tg-ghost" style="background:transparent;border:1px solid #3A3A3A;color:#EDEDED;font:inherit;padding:11px 14px;border-radius:999px;cursor:pointer">Pick a frame</button>
@@ -1232,14 +1233,15 @@ class Petalpoop {
   fallCols(k) { return { spring: ['#F7A8C4', '#FFD1E0', '#F0769F', '#FFFFFF'], summer: ['#F2A900', '#FF8A00', '#FFC93C'], autumn: ['#E0592A', '#B8322A', '#F2A900', '#A8642A'], winter: ['#FFFFFF', '#E6F0FA', '#BFD9F2'] }[k]; }
   // poster: the same falling things, worked out from the loop time so the video loops without a jump.
   // Each one lives for exactly one loop, starting at its own moment, fading in and out as it drifts.
-  posterFall(g, t, T) {
+  posterFall(g, t, T, W, H) {
     const k = this.season; if (!k) return;
-    const Z = 1080, r = this.rng(k.length * 97 + 5), cols = this.fallCols(k);
+    W = W || 1080; H = H || 1080; const Z = 1080, r = this.rng(k.length * 97 + 5), cols = this.fallCols(k);
     const N = { spring: 46, summer: 40, autumn: 34, winter: 110 }[k], v = { spring: 75, summer: 22, autumn: 95, winter: 55 }[k];
     const sz = k === 'winter' ? 11 : 15, D = v * T / 1000;
     g.setTransform(1, 0, 0, 1, 0, 0);
-    for (let i = 0; i < N; i++) {
-      const x0 = r() * Z, y0 = r() * Z, z = 0.5 + r() * 0.7, ph = r() * 6.283, off = r(), c = cols[Math.floor(r() * cols.length)], six = r() < 0.25, spin = (r() - 0.5) * 6;
+    const NN = Math.round(N * H / Z);
+    for (let i = 0; i < NN; i++) {
+      const x0 = r() * W, y0 = r() * H, z = 0.5 + r() * 0.7, ph = r() * 6.283, off = r(), c = cols[Math.floor(r() * cols.length)], six = r() < 0.25, spin = (r() - 0.5) * 6;
       const u = ((t / T + off) % 1 + 1) % 1, A = Math.sin(Math.PI * u);
       let x, y;
       if (k === 'summer') { x = x0 + Math.sin(u * 6.283 + ph) * 14; y = y0 - u * D * z; }
@@ -1821,7 +1823,30 @@ class Petalpoop {
       B.rect(cx + half * spread - w / 2, cy - h / 2, w, h, st.C.text);
     }
   }
-  posterDraw(g, t) { this.posterDraw0(g, t); const P = this.P; if (P) this.posterFall(g, ((t % P.T) + P.T) % P.T, P.T); }
+  // Square (1:1), Instagram post (4:5) and Reel/Story (9:16): the garden is drawn square and set in the middle of the taller frame
+  RATIOS = { '1:1': { H: 1080, label: 'Square', tag: '' }, '4:5': { H: 1350, label: 'Post 4:5', tag: '-4x5' }, '9:16': { H: 1920, label: 'Reel 9:16', tag: '-9x16' } };
+  ratio = (() => { try { const v = localStorage.getItem('pp-ratio'); return v in this.RATIOS ? v : '1:1'; } catch (e) { return '1:1'; } })();
+  posterH() { return this.RATIOS[this.ratio].H; }
+  posterDraw(g, t) {
+    const P = this.P; if (!P) return;
+    const W = g.canvas.width, H = g.canvas.height, tt = ((t % P.T) + P.T) % P.T;
+    if (H === W) { this.posterDraw0(g, t); this.posterFall(g, tt, P.T, 1080, 1080); return; }
+    const sq = this._sq || (this._sq = document.createElement('canvas')); sq.width = sq.height = 1080;
+    this.posterDraw0(sq.getContext('2d'), t);
+    g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = this.pal().bg; g.fillRect(0, 0, W, H);
+    g.drawImage(sq, 0, Math.round((H - 1080) / 2));
+    this.posterFall(g, tt, P.T, W, H);
+  }
+  setRatio(v) {
+    if (!(v in this.RATIOS)) return; this.ratio = v; try { localStorage.setItem('pp-ratio', v); } catch (e) {}
+    this.sizePoster(); this.setState({});
+  }
+  sizePoster() {
+    const H = this.posterH(), c = document.getElementById('pcv'), b = document.getElementById('pkbig');
+    for (const cv of [c, b]) if (cv && cv.height !== H) { cv.width = 1080; cv.height = H; }
+    if (c) { c.style.aspectRatio = `1080 / ${H}`; c.style.width = `min(100%, calc((100vh - 96px) * ${1080 / H}))`; c.style.setProperty('--pmax', `calc(78vh * ${1080 / H})`); }
+    if (b) b.style.aspectRatio = `1080 / ${H}`;
+  }
   posterDraw0(g, t) {
     const P = this.P; if (!P) return;
     const Z = 1080, pc = this.pal();
@@ -1981,10 +2006,10 @@ class Petalpoop {
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${n(this.W)}" height="${n(this.H)}" viewBox="0 0 ${n(this.W)} ${n(this.H)}"><rect width="100%" height="100%" fill="${this.pal().bg}"/>${parts.join('')}</svg>`;
     this.dl(new Blob([svg], { type: 'image/svg+xml' }), 'petalpoop.svg');
   }
-  fname() { return 'petalpoop-' + (this.state.text || 'loop').trim().replace(/[^a-z0-9]+/gi, '-').toLowerCase().slice(0, 24) + '-' + this.state.preset; }
+  fname() { return 'petalpoop-' + (this.state.text || 'loop').trim().replace(/[^a-z0-9]+/gi, '-').toLowerCase().slice(0, 24) + '-' + this.state.preset + this.RATIOS[this.ratio].tag; }
   async exportVideo() {
     if (!this.vmime || this.state.busy) { this.setState({ status: 'Video export isn’t supported in this browser. Use Pick a frame to save a picture.' }); return; }
-    const P = this.P, c = document.createElement('canvas'); c.width = c.height = 1080;
+    const P = this.P, c = document.createElement('canvas'); c.width = 1080; c.height = this.posterH();
     const g = c.getContext('2d'), stream = c.captureStream(0), track = stream.getVideoTracks()[0];
     // sound: made in its own silent audio graph that feeds only the recording
     let ac = null, aout = null, mime = this.vmime;
@@ -2043,8 +2068,8 @@ class Petalpoop {
     const cv = document.getElementById('pkthumbs'), r = cv.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1);
     cv.width = Math.max(1, Math.round(r.width * dpr)); cv.height = Math.max(1, Math.round(r.height * dpr));
     const g = cv.getContext('2d'), h = cv.height, n = Math.max(1, Math.ceil(cv.width / h)), w = cv.width / n, N = this.pickN();
-    const tmp = document.createElement('canvas'); tmp.width = tmp.height = 1080; const tg = tmp.getContext('2d');
-    for (let k = 0; k < n; k++) { const i = Math.round(k / Math.max(1, n - 1) * (N - 1)); this.posterDraw(tg, i * 1000 / 30); const sz = Math.max(w, h); g.drawImage(tmp, k * w + (w - sz) / 2, (h - sz) / 2, sz, sz); }
+    const PH = this.posterH(), tmp = document.createElement('canvas'); tmp.width = 1080; tmp.height = PH; const tg = tmp.getContext('2d');
+    for (let k = 0; k < n; k++) { const i = Math.round(k / Math.max(1, n - 1) * (N - 1)); this.posterDraw(tg, i * 1000 / 30); const sc = Math.max(w / 1080, h / PH); g.save(); g.beginPath(); g.rect(k * w, 0, w, h); g.clip(); g.drawImage(tmp, k * w + (w - 1080 * sc) / 2, (h - PH * sc) / 2, 1080 * sc, PH * sc); g.restore(); }
   }
   pickShow() {
     const N = this.pickN(), i = this.pk, big = document.getElementById('pkbig');
@@ -2070,7 +2095,7 @@ class Petalpoop {
   }
   async exportFrames() {
     if (this.state.busy) return;
-    const P = this.P, c = document.createElement('canvas'); c.width = c.height = 1080;
+    const P = this.P, c = document.createElement('canvas'); c.width = 1080; c.height = this.posterH();
     const g = c.getContext('2d'), N = Math.round(P.T / 1000 * 30), files = [];
     this.setState({ busy: true, status: 'Rendering frames…' });
     for (let i = 0; i < N; i++) {
@@ -2194,7 +2219,16 @@ class Petalpoop {
 
     // poster panel
     $('poster').hidden = isType;
-    $('info').textContent = `1:1 · ${pr.T / 1000}s loop · 30 fps`;
+    $('info').textContent = `${this.ratio} · ${pr.T / 1000}s loop · 30 fps`;
+    $('explbl').textContent = `Export · 1080 × ${this.posterH()} loop`;
+    const rb = $('ratios'); rb.textContent = '';
+    for (const k in this.RATIOS) {
+      const on = this.ratio === k, R = this.RATIOS[k];
+      const b = this.el('button', `display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 4px;background:${on ? '#161616' : 'transparent'};border:1px solid ${on ? '#FFFFFF' : '#2A2A2A'};color:${on ? '#FFFFFF' : '#8C8C8C'};font:inherit;font-size:11px;border-radius:10px;cursor:pointer`, { role: 'radio', 'aria-checked': on ? 'true' : 'false' });
+      const sh = this.el('span', `display:block;width:${Math.round(18 * 1080 / R.H)}px;height:18px;border:1.5px solid currentColor;border-radius:3px`);
+      const t = this.el('span'); t.textContent = R.label; b.append(sh, t);
+      b.addEventListener('click', () => this.setRatio(k)); rb.appendChild(b);
+    }
     const words = $('words'), full = s.text || '';
     if (document.activeElement !== words) words.value = full.slice(0, 40);
     const wlen = (document.activeElement === words ? words.value : full.slice(0, 40)).length;
@@ -2246,7 +2280,7 @@ class Petalpoop {
 // ───────── Bootstrap ─────────
 const $ = id => document.getElementById(id);
 const app = new Petalpoop();
-app.cv.current = $('cv'); app.inp.current = $('inp'); app.pcv.current = $('pcv');
+app.cv.current = $('cv'); app.inp.current = $('inp'); app.pcv.current = $('pcv'); app.sizePoster();
 const fld = $('inp');
 fld.addEventListener('input', e => app.inputDiff(e.target));
 const root = $('app');
