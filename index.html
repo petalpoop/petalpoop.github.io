@@ -172,6 +172,7 @@ input.tg-col::-moz-color-swatch{border:0;border-radius:50%}
     <div data-tg="ctrls" style="display:flex;gap:8px;align-items:center">
       <div data-tg="pal" id="pal" style="display:flex;gap:6px;align-items:center;padding:4px 6px;border:1px solid #3A3A3A;border-radius:999px"></div>
       <button data-tg="btn" class="tg-btn" id="fbtn" aria-haspopup="true" style="background:transparent;border:1px solid #3A3A3A;color:#BDBDBD;font:inherit;padding:8px 14px;border-radius:999px;cursor:pointer;white-space:nowrap">Flowers</button>
+      <button data-tg="btn" class="tg-btn" id="snd" type="button" aria-pressed="false" title="Gentle sounds as you type" style="background:transparent;border:1px solid #3A3A3A;color:#BDBDBD;font:inherit;padding:8px 14px;border-radius:999px;cursor:pointer;white-space:nowrap">Sound · off</button>
       <button data-tg="btn" class="tg-btn" id="png" style="background:transparent;border:1px solid #3A3A3A;color:#BDBDBD;font:inherit;padding:8px 14px;border-radius:999px;cursor:pointer">PNG</button>
       <button data-tg="btn" class="tg-btn" id="lnk" title="Copy a link to this garden" style="background:transparent;border:1px solid #3A3A3A;color:#BDBDBD;font:inherit;padding:8px 14px;border-radius:999px;cursor:pointer">Link</button>
       <button data-tg="btn" class="tg-btn" id="svg" style="background:transparent;border:1px solid #3A3A3A;color:#BDBDBD;font:inherit;padding:8px 14px;border-radius:999px;cursor:pointer">SVG</button>
@@ -616,7 +617,7 @@ class Petalpoop {
   regrowText(t, ms) {
     t = (t || '').replace(/[\r\n\t]+/g, ' ').slice(0, 2000); if (!t) return;
     this.letters = []; const now = performance.now(), step = Math.min(ms || 45, 1500 / t.length);
-    [...t].forEach((ch, i) => this.add(ch, now - 400 + i * step));
+    this._regrow = true; try { [...t].forEach((ch, i) => this.add(ch, now - 400 + i * step)); } finally { this._regrow = false; }
     this.layout(true); this.lastKey = now; this.dirty = true;
   }
   appURL() { return location.protocol === 'file:' ? this.APP_URL : location.href.split('#')[0]; }
@@ -778,7 +779,7 @@ class Petalpoop {
   wither(now) {
     const A = this.letters.filter(l => !l.dead), last = A[A.length - 1];
     if (!last) return;
-    last.dead = now;
+    last.dead = now; this.snd.wither();
     const pv = A[A.length - 2];
     if (pv && pv.ch !== ' ') { pv.cut = null; pv.endEls = null; pv.tb = now; }
     this.layout();
@@ -796,7 +797,7 @@ class Petalpoop {
     for (let i = 0; i < dels; i++) this.wither(now);
     for (const ch of cur.slice(p)) {
       if (ch === S) continue;
-      if (ch.charCodeAt(0) === 10) { this.letters = []; this.layout(); } else this.add(ch, now);
+      if (ch.charCodeAt(0) === 10) { if (this.letters.some(l => !l.dead)) this.snd.clear(); this.letters = []; this.layout(); } else this.add(ch, now);
     }
     if (this.composing) this.iv = cur; else { el.value = S; this.iv = S; }
   }
@@ -814,12 +815,12 @@ class Petalpoop {
     const A = this.letters.filter(l => !l.dead), last = A[A.length - 1];
     if (e.key === 'Backspace') {
       e.preventDefault(); this.mark(); if (!last) return;
-      last.dead = now;
+      last.dead = now; this.snd.wither();
       const pv = A[A.length - 2];
       if (pv && pv.ch !== ' ') { pv.cut = null; pv.endEls = null; pv.tb = now; }
       this.layout(); return;
     }
-    if (e.key === 'Enter') { e.preventDefault(); this.mark(); this.letters = []; this.layout(); return; }
+    if (e.key === 'Enter') { e.preventDefault(); this.mark(); if (this.letters.some(l => !l.dead)) this.snd.clear(); this.letters = []; this.layout(); return; }
     if (e.key.length !== 1) return;
     e.preventDefault(); this.mark();
     this.add(e.key, now);
@@ -830,14 +831,65 @@ class Petalpoop {
     if (ch === ' ') {
       if (last && last.ch !== ' ') { last.cut = now; this.genEnd(last, now - last.birth); }
       this.letters.push({ ch: ' ', id: this.uid++, birth: now, els: [] });
+      if (!this._regrow) this.snd.space();
       this.layout(); return;
     }
     const same = last && last.ch !== ' ';
     const l = { ch, id: this.uid++, birth: now, tb: now, ws: same ? last.ws : Math.floor(this.rand() * 1e9), wi: same ? last.wi + 1 : 0, prev: same ? last : null };
     this.gen(l);
     this.letters.push(l);
+    if (!this._regrow) this.snd.letter(l);
     this.layout();
   }
+
+  // ---------- gentle sounds (Web Audio, made in the page, no files; off until switched on) ----------
+  snd = (() => {
+    const S = { on: false, ctx: null };
+    try { S.on = localStorage.getItem('pp-sound') === '1'; } catch (e) {}
+    // C major pentatonic, so any word sounds like a little tune; the same letter always plays the same note
+    const SC = [0, 2, 4, 7, 9], hz = n => 261.63 * Math.pow(2, n / 12);
+    const noteOf = ch => { const c = ch.toLowerCase().charCodeAt(0) || 0, k = c % 10; return SC[k % 5] + 12 * Math.floor(k / 5); };
+    S.wake = () => {
+      if (!S.on) return null;
+      try {
+        if (!S.ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null;
+          const c = new AC(), out = c.createGain(), lp = c.createBiquadFilter(), dl = c.createDelay(1), fb = c.createGain(), wet = c.createGain();
+          out.gain.value = 0.9; lp.type = 'lowpass'; lp.frequency.value = 3200;
+          dl.delayTime.value = 0.23; fb.gain.value = 0.32; wet.gain.value = 0.28; // a soft echo, like a small room
+          out.connect(lp); lp.connect(c.destination); lp.connect(dl); dl.connect(fb); fb.connect(dl); dl.connect(wet); wet.connect(c.destination);
+          S.ctx = c; S.out = out;
+        }
+        if (S.ctx.state !== 'running') S.ctx.resume();
+      } catch (e) { return null; }
+      return S.ctx;
+    };
+    // one soft voice: sine (or triangle) with a fast attack and a gentle fade
+    const tone = (f, t, dur, vol, type, slide) => {
+      const c = S.ctx, o = c.createOscillator(), g = c.createGain();
+      o.type = type || 'sine'; o.frequency.setValueAtTime(f, t); if (slide) o.frequency.exponentialRampToValueAtTime(f * slide, t + dur);
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g); g.connect(S.out); o.start(t); o.stop(t + dur + 0.05);
+    };
+    let lastT = 0;
+    S.letter = l => {
+      const c = S.wake(); if (!c) return; const t = c.currentTime + 0.005;
+      const f = hz(noteOf(l.ch));
+      tone(f, t, 0.5, 0.07, 'triangle'); tone(f * 2, t, 0.25, 0.02); // the pluck
+      // a small chime for each rose, when it opens (at most 3 per letter)
+      let n = 0; for (const e of l.els || []) if (e.t === 'rose' && n < 3) {
+        const at = t + (e.d0 || 0) / 1000 + 0.25; if (at - lastT < 0.06) continue; lastT = at; n++;
+        const cf = hz(SC[(noteOf(l.ch) + n * 2 + 2) % 5] + 24);
+        tone(cf, at, 1.1, 0.025); tone(cf * 2.76, at, 0.35, 0.006);
+      }
+    };
+    S.space = () => { const c = S.wake(); if (!c) return; tone(hz(-12), c.currentTime + 0.005, 0.35, 0.05); };
+    S.wither = () => { const c = S.wake(); if (!c) return; tone(hz(-5), c.currentTime + 0.005, 0.45, 0.05, 'sine', 0.5); };
+    S.clear = () => { const c = S.wake(); if (!c) return; const t = c.currentTime + 0.005; [24, 21, 19, 16, 14, 12].forEach((n, i) => tone(hz(n), t + i * 0.07, 0.6, 0.022)); };
+    S.set = v => { S.on = v; try { localStorage.setItem('pp-sound', v ? '1' : '0'); } catch (e) {} if (v) { S.wake(); const c = S.ctx; if (c) { const t = c.currentTime + 0.02; [12, 16, 19].forEach((n, i) => tone(hz(n), t + i * 0.09, 0.7, 0.03)); } } else if (S.ctx) S.ctx.suspend(); };
+    return S;
+  })();
+  sndUI() { const b = document.getElementById('snd'); if (!b) return; b.textContent = this.snd.on ? 'Sound · on' : 'Sound · off'; b.setAttribute('aria-pressed', this.snd.on ? 'true' : 'false'); b.style.color = this.snd.on ? '#FFFFFF' : '#BDBDBD'; b.style.borderColor = this.snd.on ? '#8C8C8C' : '#3A3A3A'; }
 
   // ---------- growth ----------
   wordParams(ws) {
@@ -2071,6 +2123,10 @@ const root = $('app');
 root.addEventListener('pointerdown', ev => app.focusFrom(ev));
 root.addEventListener('click', ev => app.tapFocus(ev));
 $('png').addEventListener('click', () => { app.savePNG(); app.refocus(); });
+$('snd').addEventListener('click', e => { e.stopPropagation(); app.snd.set(!app.snd.on); app.sndUI(); app.refocus(); });
+app.sndUI();
+// phones only let sound start after a touch: wake it on the first tap or key when it was left on
+for (const ev of ['pointerdown', 'keydown']) window.addEventListener(ev, () => { if (app.snd.on) app.snd.wake(); }, { capture: true, passive: true });
 $('fbtn').addEventListener('click', e => { e.stopPropagation(); app.fpop = !app.fpop; app.ui(); app.refocus(); });
 $('fall').addEventListener('click', e => { e.stopPropagation(); app.setFloraAll(true); app.refocus(); });
 $('fone').addEventListener('click', e => { e.stopPropagation(); app.setFloraAll(false); app.refocus(); });
