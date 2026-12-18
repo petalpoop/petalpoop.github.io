@@ -217,6 +217,8 @@ input.tg-col::-moz-color-swatch{border:0;border-radius:50%}
         <div id="presets" style="display:grid;grid-template-columns:1fr 1fr;gap:8px"></div>
       </div>
       <div style="display:flex;flex-direction:column;gap:10px">
+        <div style="color:#8C8C8C;text-transform:uppercase;font-size:11px;letter-spacing:0.08em">Season</div>
+        <div id="pseasons" style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-bottom:8px"></div>
         <div style="color:#8C8C8C;text-transform:uppercase;font-size:11px;letter-spacing:0.08em">Flowers · mix any</div>
         <div id="pflora" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px"></div>
       </div>
@@ -1052,7 +1054,7 @@ class Petalpoop {
   }
   saveCustom() { try { localStorage.setItem('tg-palettes', JSON.stringify(this.custom)); } catch (e) {} }
   pickPalette(i, poster) {
-    if (!poster && this.season) { this.season = null; this.fall = []; try { localStorage.removeItem('pp-season'); } catch (e) {} }
+    if (this.season) { this.season = null; this.fall = []; try { localStorage.removeItem('pp-season'); } catch (e) {} }
     try { localStorage.setItem('tg-pal-name', (this.pals()[i] || [''])[0]); } catch (e) {}
     if (this.mk) this.closeMaker();
     if (poster) this.upd({ palette: i }); else this.setState({ palette: i }, () => this.refocus());
@@ -1144,7 +1146,7 @@ class Petalpoop {
     winter: { label: 'Winter', icon: '❄️', pal: ['Winter', '#0E1B2E', '#FFFFFF', '#8FB8D8', '#D6E8F5', '#FFFFFF', ['#D7263D', '#BFD9F2']], flowers: ['camellia', 'jasmine', 'hydrangea', 'dandelion'] }
   };
   season = (() => { try { const v = localStorage.getItem('pp-season'); return v && v in this.SEASONS ? v : null; } catch (e) { return null; } })();
-  seasonOn() { return this.season && this.state.mode === 'type' ? this.SEASONS[this.season] : null; }
+  seasonOn() { return this.season ? this.SEASONS[this.season] : null; }
   setSeason(k) {
     this.season = k && k in this.SEASONS ? k : null; this.fall = []; this._faInit = false;
     try { if (this.season) localStorage.setItem('pp-season', this.season); else localStorage.removeItem('pp-season'); } catch (e) {}
@@ -1163,11 +1165,11 @@ class Petalpoop {
   }
   // falling things: petals in spring, floating pollen in summer, tumbling leaves in autumn, snow in winter
   drawFall(g, now) {
-    const S = this.seasonOn(); if (!S || this.state.calm) { this.fall = []; return; }
+    const S = this.seasonOn(); if (!S || this.state.calm || this.state.mode !== 'type') { this.fall = []; return; }
     const dt = Math.min(50, now - (this._fa || now)) / 1000; this._fa = now;
     const W = this.W, H = this.H, k = this.season, F = this.fall || (this.fall = []);
     const want = Math.round(Math.max(k === 'winter' ? 45 : 26, Math.min(k === 'winter' ? 110 : 70, (W * H) / (k === 'winter' ? 9000 : k === 'summer' ? 16000 : k === 'spring' ? 12000 : 15000))));
-    const cols = { spring: ['#F7A8C4', '#FFD1E0', '#F0769F', '#FFFFFF'], summer: ['#F2A900', '#FF8A00', '#FFC93C'], autumn: ['#E0592A', '#B8322A', '#F2A900', '#A8642A'], winter: ['#FFFFFF', '#E6F0FA', '#BFD9F2'] }[k];
+    const cols = this.fallCols(k);
     const mk = top => { const r = Math.random; return { x: r() * W, y: top ? -20 - r() * H * 0.3 : r() * H, z: 0.5 + r() * 0.7, ph: r() * 6.28, rot: r() * 6.28, vr: (r() - 0.5) * 2.4, c: cols[Math.floor(r() * cols.length)], six: r() < 0.25 }; };
     while (F.length < want) F.push(mk(!!this._faInit));
     this._faInit = true;
@@ -1179,17 +1181,38 @@ class Petalpoop {
       else { const fallV = k === 'winter' ? 26 : k === 'autumn' ? 40 : 30; p.y += fallV * p.z * dt; p.x += (Math.sin(t * (k === 'winter' ? 0.6 : 1.1) + p.ph) * (k === 'autumn' ? 38 : 22) + 8) * dt; }
       p.rot += p.vr * dt;
       if (p.y > H + 30 || p.y < -60 || p.x > W + 40) { F[i] = mk(true); if (k === 'summer') { F[i].y = H + 20; } continue; }
-      const s = sz * p.z; g.save(); g.translate(p.x, p.y); g.fillStyle = p.c; g.strokeStyle = p.c;
-      if (k === 'spring') { g.rotate(p.rot); g.scale(1, 0.55 + 0.45 * Math.abs(Math.cos(t * 1.7 + p.ph))); g.globalAlpha = 0.9;
+      this.fallBit(g, k, p.x, p.y, sz * p.z, p.rot, t, p.ph, p.c, p.six, 1);
+    }
+  }
+  fallBit(g, k, x, y, s, rot, t, ph, c, six, A) {
+    g.save(); g.translate(x, y); g.fillStyle = c; g.strokeStyle = c;
+      if (k === 'spring') { g.rotate(rot); g.scale(1, 0.55 + 0.45 * Math.abs(Math.cos(t * 1.7 + ph))); g.globalAlpha = A * 0.9;
         g.beginPath(); g.moveTo(0, -s); g.bezierCurveTo(s * 0.9, -s * 0.6, s * 0.7, s * 0.7, 0, s); g.bezierCurveTo(-s * 0.7, s * 0.7, -s * 0.9, -s * 0.6, 0, -s); g.fill(); }
-      else if (k === 'summer') { g.globalAlpha = 0.35 + 0.35 * (0.5 + 0.5 * Math.sin(t * 2 + p.ph)); g.beginPath(); g.arc(0, 0, s * 0.28, 0, 6.283); g.fill(); g.globalAlpha *= 0.35; g.beginPath(); g.arc(0, 0, s * 0.7, 0, 6.283); g.fill(); }
-      else if (k === 'autumn') { g.rotate(p.rot); g.scale(Math.cos(t * 1.3 + p.ph), 1); g.globalAlpha = 0.95; const L = s * 1.5;
+      else if (k === 'summer') { g.globalAlpha = A * (0.35 + 0.35 * (0.5 + 0.5 * Math.sin(t * 2 + ph))); g.beginPath(); g.arc(0, 0, s * 0.28, 0, 6.283); g.fill(); g.globalAlpha *= 0.35; g.beginPath(); g.arc(0, 0, s * 0.7, 0, 6.283); g.fill(); }
+      else if (k === 'autumn') { g.rotate(rot); g.scale(Math.cos(t * 1.3 + ph), 1); g.globalAlpha = A * 0.95; const L = s * 1.5;
         g.beginPath(); g.moveTo(0, -L); g.bezierCurveTo(L * 0.7, -L * 0.5, L * 0.6, L * 0.5, 0, L); g.bezierCurveTo(-L * 0.6, L * 0.5, -L * 0.7, -L * 0.5, 0, -L); g.fill();
-        g.globalAlpha = 0.5; g.strokeStyle = this.SEASONS.autumn.pal[1]; g.lineWidth = Math.max(0.8, s * 0.08); g.beginPath(); g.moveTo(0, -L * 0.85); g.lineTo(0, L * 1.25); g.stroke(); }
-      else { g.globalAlpha = 0.85 * (0.6 + 0.4 * p.z);
-        if (p.six) { g.rotate(p.rot * 0.3); g.lineWidth = Math.max(1, s * 0.12); g.lineCap = 'round'; for (let j = 0; j < 3; j++) { g.rotate(Math.PI / 3); g.beginPath(); g.moveTo(-s * 0.8, 0); g.lineTo(s * 0.8, 0); g.stroke(); } }
+        g.globalAlpha = A * 0.5; g.strokeStyle = this.SEASONS.autumn.pal[1]; g.lineWidth = Math.max(0.8, s * 0.08); g.beginPath(); g.moveTo(0, -L * 0.85); g.lineTo(0, L * 1.25); g.stroke(); }
+      else { g.globalAlpha = A * 0.85;
+        if (six) { g.rotate(rot * 0.3); g.lineWidth = Math.max(1, s * 0.12); g.lineCap = 'round'; for (let j = 0; j < 3; j++) { g.rotate(Math.PI / 3); g.beginPath(); g.moveTo(-s * 0.8, 0); g.lineTo(s * 0.8, 0); g.stroke(); } }
         else { g.beginPath(); g.arc(0, 0, s * 0.3, 0, 6.283); g.fill(); } }
-      g.restore();
+    g.restore();
+  }
+  fallCols(k) { return { spring: ['#F7A8C4', '#FFD1E0', '#F0769F', '#FFFFFF'], summer: ['#F2A900', '#FF8A00', '#FFC93C'], autumn: ['#E0592A', '#B8322A', '#F2A900', '#A8642A'], winter: ['#FFFFFF', '#E6F0FA', '#BFD9F2'] }[k]; }
+  // poster: the same falling things, worked out from the loop time so the video loops without a jump.
+  // Each one lives for exactly one loop, starting at its own moment, fading in and out as it drifts.
+  posterFall(g, t, T) {
+    const k = this.season; if (!k) return;
+    const Z = 1080, r = this.rng(k.length * 97 + 5), cols = this.fallCols(k);
+    const N = { spring: 46, summer: 40, autumn: 34, winter: 110 }[k], v = { spring: 75, summer: 22, autumn: 95, winter: 55 }[k];
+    const sz = k === 'winter' ? 11 : 15, D = v * T / 1000;
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    for (let i = 0; i < N; i++) {
+      const x0 = r() * Z, y0 = r() * Z, z = 0.5 + r() * 0.7, ph = r() * 6.283, off = r(), c = cols[Math.floor(r() * cols.length)], six = r() < 0.25, spin = (r() - 0.5) * 6;
+      const u = ((t / T + off) % 1 + 1) % 1, A = Math.sin(Math.PI * u);
+      let x, y;
+      if (k === 'summer') { x = x0 + Math.sin(u * 6.283 + ph) * 14; y = y0 - u * D * z; }
+      else { y = y0 - D * z * 0.5 + u * D * z; x = x0 + u * D * z * 0.25 + Math.sin(u * 6.283 * 2 + ph) * (k === 'autumn' ? 26 : 14); }
+      this.fallBit(g, k, x, y, sz * z, ph + u * spin, u * T / 1000, ph, c, six, A);
     }
   }
   FLORA = [
@@ -1578,7 +1601,7 @@ class Petalpoop {
     if (this.mx !== this._pmx || this.my !== this._pmy) { this.lastMove = now; this._pmx = this.mx; this._pmy = this.my; }
     const calm = this.state.calm, bf = (this.props.boil ?? true) && !calm ? Math.floor(now / 120) : 0, blink = calm ? 0 : Math.floor(now / 530);
     const busy = this.dirty || now - this.lastKey < 4000 || now - this.t0 < 1000 || now - (this.lastMove || 0) < 3000 ||
-      this.flies.length || this.gifts.length || (this.seasonOn() && !this.state.calm) || bf !== this._pbf || blink !== this._pblink ||
+      this.flies.length || this.gifts.length || (this.seasonOn() && !this.state.calm && this.state.mode === 'type') || bf !== this._pbf || blink !== this._pblink ||
       Math.abs(this.St - this.Sd) > 0.05 || this.letters.some(l => l.dead || (l.tx != null && Math.abs(l.tx - l.x) + Math.abs(l.ty - l.y) > 0.05));
     if (!busy) return;
     this.dirty = false; this._pbf = bf; this._pblink = blink;
@@ -1766,7 +1789,8 @@ class Petalpoop {
       B.rect(cx + half * spread - w / 2, cy - h / 2, w, h, st.C.text);
     }
   }
-  posterDraw(g, t) {
+  posterDraw(g, t) { this.posterDraw0(g, t); const P = this.P; if (P) this.posterFall(g, ((t % P.T) + P.T) % P.T, P.T); }
+  posterDraw0(g, t) {
     const P = this.P; if (!P) return;
     const Z = 1080, pc = this.pal();
     g.setTransform(1, 0, 0, 1, 0, 0);
@@ -2170,7 +2194,7 @@ class Petalpoop {
     fb.style.borderColor = this.fpop ? '#FFFFFF' : '#3A3A3A'; fb.style.color = this.fpop ? '#FFFFFF' : '#BDBDBD';
     const SO = this.seasonOn(); fb.textContent = SO ? `${SO.icon} ${SO.label}` : `Flowers · ${this.flora().length}`;
     if (!fp.hidden) { this.seasonChips($('seasons')); this.floraChips($('fchips'), 36); }
-    if (!isType) this.floraChips($('pflora'), 36);
+    if (!isType) { this.seasonChips($('pseasons')); this.floraChips($('pflora'), 36); }
   }
 }
 
