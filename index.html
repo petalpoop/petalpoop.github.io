@@ -60,7 +60,7 @@ html[data-touch] [data-tg="app"]{touch-action:none;top:var(--tg-top,0px)!importa
   [data-tg="poster"]:not([hidden]){display:flex!important;flex-direction:column;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y}
   [data-tg="poster"]::before{content:"";order:-2;position:sticky;top:0;flex:none;height:calc(60px + env(safe-area-inset-top));margin-bottom:calc(-60px - env(safe-area-inset-top));background:linear-gradient(#000 62%,rgba(0,0,0,0));z-index:4;pointer-events:none}
   [data-tg="stage"]{order:-1;flex:none;padding:calc(64px + env(safe-area-inset-top)) 16px 12px!important}
-  [data-tg="pcanvas"]{width:100%!important;max-width:520px}
+  [data-tg="pcanvas"]{width:100%!important;max-width:min(520px,var(--pmax,520px))}
   [data-tg="panel"]{flex:none;border-right:0!important;border-top:1px solid #1E1E1E;overflow:visible!important;padding:20px 16px calc(32px + env(safe-area-inset-bottom))!important}
 }
 /* hover / focus states (were style-hover / style-focus in the original) */
@@ -226,8 +226,10 @@ input.tg-col::-moz-color-swatch{border:0;border-radius:50%}
         <div id="ppal" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px"></div>
       </div>
       <div style="display:flex;flex-direction:column;gap:10px;border-top:1px solid #1E1E1E;padding-top:20px">
-        <div style="color:#8C8C8C;text-transform:uppercase;font-size:11px;letter-spacing:0.08em">Export · 1080 × 1080 loop</div>
+        <div id="explbl" style="color:#8C8C8C;text-transform:uppercase;font-size:11px;letter-spacing:0.08em">Export · 1080 × 1080 loop</div>
+        <div id="ratios" role="radiogroup" aria-label="Size" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px"></div>
         <button id="vid" style="background:#FFFFFF;border:0;color:#000;font:inherit;font-weight:500;padding:12px 14px;border-radius:999px;cursor:pointer"></button>
+        <button id="vsnd" type="button" role="switch" aria-checked="true" style="align-self:center;background:none;border:0;color:#BDBDBD;font:inherit;font-size:12px;padding:2px 6px;cursor:pointer">♪ Sound in video · on</button>
         <button id="frames" class="tg-ghost" style="background:transparent;border:1px solid #3A3A3A;color:#EDEDED;font:inherit;padding:11px 14px;border-radius:999px;cursor:pointer">Pick a frame</button>
         <div id="madeby" style="color:#6E6E6E;font-size:11px;letter-spacing:0.06em;text-align:center;text-transform:none">made by gau</div>
         <div id="inspired" style="color:#5E5E5E;font-size:10px;letter-spacing:0.04em;text-align:center;margin-top:-6px">Inspired by Type Garden by Akshat Agarwal</div>
@@ -853,27 +855,57 @@ class Petalpoop {
     // C major pentatonic, so any word sounds like a little tune; the same letter always plays the same note
     const SC = [0, 2, 4, 7, 9], hz = n => 261.63 * Math.pow(2, n / 12);
     const noteOf = ch => { const c = ch.toLowerCase().charCodeAt(0) || 0, k = c % 10; return SC[k % 5] + 12 * Math.floor(k / 5); };
+    S.SC = SC; S.hz = hz; S.noteOf = noteOf;
+    // output: gentle low-pass and a soft echo, like a small room
+    S.chain = (c, dest, echo, vol) => {
+      const out = c.createGain(), lp = c.createBiquadFilter(), dl = c.createDelay(1), fb = c.createGain(), wet = c.createGain();
+      out.gain.value = vol || 0.9; lp.type = 'lowpass'; lp.frequency.value = 3200;
+      dl.delayTime.value = 0.23; fb.gain.value = echo; wet.gain.value = 0.28;
+      out.connect(lp); lp.connect(dest); lp.connect(dl); dl.connect(fb); fb.connect(dl); dl.connect(wet); wet.connect(dest);
+      return out;
+    };
+    S.vid = (() => { try { return localStorage.getItem('pp-vsound') !== '0'; } catch (e) { return true; } })();
     S.wake = () => {
       if (!S.on) return null;
       try {
         if (!S.ctx) {
           const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null;
-          const c = new AC(), out = c.createGain(), lp = c.createBiquadFilter(), dl = c.createDelay(1), fb = c.createGain(), wet = c.createGain();
-          out.gain.value = 0.9; lp.type = 'lowpass'; lp.frequency.value = 3200;
-          dl.delayTime.value = 0.23; fb.gain.value = 0.32; wet.gain.value = 0.28; // a soft echo, like a small room
-          out.connect(lp); lp.connect(c.destination); lp.connect(dl); dl.connect(fb); fb.connect(dl); dl.connect(wet); wet.connect(c.destination);
-          S.ctx = c; S.out = out;
+          const c = new AC(); S.ctx = c; S.out = S.chain(c, c.destination, 0.32);
         }
         if (S.ctx.state !== 'running') S.ctx.resume();
       } catch (e) { return null; }
       return S.ctx;
     };
     // one soft voice: sine (or triangle) with a fast attack and a gentle fade
-    const tone = (f, t, dur, vol, type, slide) => {
-      const c = S.ctx, o = c.createOscillator(), g = c.createGain();
+    const tone = (f, t, dur, vol, type, slide, c0, out0) => {
+      const c = c0 || S.ctx, o = c.createOscillator(), g = c.createGain();
       o.type = type || 'sine'; o.frequency.setValueAtTime(f, t); if (slide) o.frequency.exponentialRampToValueAtTime(f * slide, t + dur);
       g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-      o.connect(g); g.connect(S.out); o.start(t); o.stop(t + dur + 0.05);
+      o.connect(g); g.connect(out0 || S.out); o.start(t); o.stop(t + dur + 0.05);
+    };
+    S.tone = tone;
+    // the poster's sounds: one pluck per letter, chimes when roses open, falling notes when it withers.
+    // Grown loops (Breathe, Gust, Reach, Visitor) play the word as a slow tune across the loop.
+    S.posterEvents = P => {
+      const ev = [], L = P.letters.filter(l => l.ch !== ' '), T = P.T, grows = P.preset === 'grow' || P.preset === 'scatter' || P.preset === 'typed';
+      L.forEach((l, i) => {
+        const at = grows ? l.b : (i + 0.15) * T / Math.max(1, L.length);
+        if (at < T) ev.push({ t: at, k: 'pluck', ch: l.ch });
+        let n = 0; for (const e of l.els || []) if (e.t === 'rose' && n < (grows ? 2 : 1)) { const ct = at + (grows ? (e.d0 || 0) + 250 : T / Math.max(1, L.length) * 0.5); if (ct < T) { ev.push({ t: ct, k: 'chime', ch: l.ch, n: n + 1 }); n++; } }
+      });
+      const end = P.preset === 'typed' ? 4400 : grows ? Math.min(...L.map(l => l.d || T)) : null;
+      if (end != null && end < T) ev.push({ t: end, k: 'clear' });
+      return ev;
+    };
+    S.playEvents = (c, out, ev, a0, T) => {
+      for (const e of ev) {
+        const t = a0 + e.t / 1000, len = e.k === 'clear' ? 1.0 : e.k === 'chime' ? 1.1 : 0.5, rem = e.t / 1000 + len - T / 1000;
+        // a note still ringing at the loop point also rings softly at the start, so the loop joins up
+        if (rem > 0.08 && e.k !== 'clear') { const f = e.k === 'pluck' ? hz(noteOf(e.ch)) : hz(SC[(noteOf(e.ch) + e.n * 2 + 2) % 5] + 24); tone(f, a0, rem, (e.k === 'pluck' ? 0.07 : 0.025) * Math.pow(rem / len, 2) + 0.0002, 'sine', 0, c, out); }
+        if (e.k === 'pluck') { const f = hz(noteOf(e.ch)); tone(f, t, 0.5, 0.07, 'triangle', 0, c, out); tone(f * 2, t, 0.25, 0.02, 'sine', 0, c, out); }
+        else if (e.k === 'chime') { const cf = hz(SC[(noteOf(e.ch) + e.n * 2 + 2) % 5] + 24); tone(cf, t, 1.1, 0.025, 'sine', 0, c, out); tone(cf * 2.76, t, 0.35, 0.006, 'sine', 0, c, out); }
+        else [24, 21, 19, 16, 14, 12].forEach((n, i) => tone(hz(n), t + i * 0.07, 0.6, 0.022, 'sine', 0, c, out));
+      }
     };
     let lastT = 0;
     S.letter = l => {
@@ -893,7 +925,7 @@ class Petalpoop {
     S.set = v => { S.on = v; try { localStorage.setItem('pp-sound', v ? '1' : '0'); } catch (e) {} if (v) { S.wake(); const c = S.ctx; if (c) { const t = c.currentTime + 0.02; [12, 16, 19].forEach((n, i) => tone(hz(n), t + i * 0.09, 0.7, 0.03)); } } else if (S.ctx) S.ctx.suspend(); };
     return S;
   })();
-  sndUI() { const b = document.getElementById('snd'); if (!b) return; b.textContent = this.snd.on ? 'Sound · on' : 'Sound · off'; b.setAttribute('aria-pressed', this.snd.on ? 'true' : 'false'); b.style.color = this.snd.on ? '#FFFFFF' : '#BDBDBD'; b.style.borderColor = this.snd.on ? '#8C8C8C' : '#3A3A3A'; }
+  sndUI() { const v = document.getElementById('vsnd'); if (v) { v.textContent = `♪ Sound in video · ${this.snd.vid ? 'on' : 'off'}`; v.setAttribute('aria-checked', this.snd.vid ? 'true' : 'false'); v.style.color = this.snd.vid ? '#FFFFFF' : '#8C8C8C'; } const b = document.getElementById('snd'); if (!b) return; b.textContent = this.snd.on ? 'Sound · on' : 'Sound · off'; b.setAttribute('aria-pressed', this.snd.on ? 'true' : 'false'); b.style.color = this.snd.on ? '#FFFFFF' : '#BDBDBD'; b.style.borderColor = this.snd.on ? '#8C8C8C' : '#3A3A3A'; }
 
   // ---------- growth ----------
   wordParams(ws) {
@@ -1200,14 +1232,15 @@ class Petalpoop {
   fallCols(k) { return { spring: ['#F7A8C4', '#FFD1E0', '#F0769F', '#FFFFFF'], summer: ['#F2A900', '#FF8A00', '#FFC93C'], autumn: ['#E0592A', '#B8322A', '#F2A900', '#A8642A'], winter: ['#FFFFFF', '#E6F0FA', '#BFD9F2'] }[k]; }
   // poster: the same falling things, worked out from the loop time so the video loops without a jump.
   // Each one lives for exactly one loop, starting at its own moment, fading in and out as it drifts.
-  posterFall(g, t, T) {
+  posterFall(g, t, T, W, H) {
     const k = this.season; if (!k) return;
-    const Z = 1080, r = this.rng(k.length * 97 + 5), cols = this.fallCols(k);
+    W = W || 1080; H = H || 1080; const Z = 1080, r = this.rng(k.length * 97 + 5), cols = this.fallCols(k);
     const N = { spring: 46, summer: 40, autumn: 34, winter: 110 }[k], v = { spring: 75, summer: 22, autumn: 95, winter: 55 }[k];
     const sz = k === 'winter' ? 11 : 15, D = v * T / 1000;
     g.setTransform(1, 0, 0, 1, 0, 0);
-    for (let i = 0; i < N; i++) {
-      const x0 = r() * Z, y0 = r() * Z, z = 0.5 + r() * 0.7, ph = r() * 6.283, off = r(), c = cols[Math.floor(r() * cols.length)], six = r() < 0.25, spin = (r() - 0.5) * 6;
+    const NN = Math.round(N * H / Z);
+    for (let i = 0; i < NN; i++) {
+      const x0 = r() * W, y0 = r() * H, z = 0.5 + r() * 0.7, ph = r() * 6.283, off = r(), c = cols[Math.floor(r() * cols.length)], six = r() < 0.25, spin = (r() - 0.5) * 6;
       const u = ((t / T + off) % 1 + 1) % 1, A = Math.sin(Math.PI * u);
       let x, y;
       if (k === 'summer') { x = x0 + Math.sin(u * 6.283 + ph) * 14; y = y0 - u * D * z; }
@@ -1789,7 +1822,30 @@ class Petalpoop {
       B.rect(cx + half * spread - w / 2, cy - h / 2, w, h, st.C.text);
     }
   }
-  posterDraw(g, t) { this.posterDraw0(g, t); const P = this.P; if (P) this.posterFall(g, ((t % P.T) + P.T) % P.T, P.T); }
+  // Square (1:1), Instagram post (4:5) and Reel/Story (9:16): the garden is drawn square and set in the middle of the taller frame
+  RATIOS = { '1:1': { H: 1080, label: 'Square', tag: '' }, '4:5': { H: 1350, label: 'Post 4:5', tag: '-4x5' }, '9:16': { H: 1920, label: 'Reel 9:16', tag: '-9x16' } };
+  ratio = (() => { try { const v = localStorage.getItem('pp-ratio'); return v in this.RATIOS ? v : '1:1'; } catch (e) { return '1:1'; } })();
+  posterH() { return this.RATIOS[this.ratio].H; }
+  posterDraw(g, t) {
+    const P = this.P; if (!P) return;
+    const W = g.canvas.width, H = g.canvas.height, tt = ((t % P.T) + P.T) % P.T;
+    if (H === W) { this.posterDraw0(g, t); this.posterFall(g, tt, P.T, 1080, 1080); return; }
+    const sq = this._sq || (this._sq = document.createElement('canvas')); sq.width = sq.height = 1080;
+    this.posterDraw0(sq.getContext('2d'), t);
+    g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = this.pal().bg; g.fillRect(0, 0, W, H);
+    g.drawImage(sq, 0, Math.round((H - 1080) / 2));
+    this.posterFall(g, tt, P.T, W, H);
+  }
+  setRatio(v) {
+    if (!(v in this.RATIOS)) return; this.ratio = v; try { localStorage.setItem('pp-ratio', v); } catch (e) {}
+    this.sizePoster(); this.setState({});
+  }
+  sizePoster() {
+    const H = this.posterH(), c = document.getElementById('pcv'), b = document.getElementById('pkbig');
+    for (const cv of [c, b]) if (cv && cv.height !== H) { cv.width = 1080; cv.height = H; }
+    if (c) { c.style.aspectRatio = `1080 / ${H}`; c.style.width = `min(100%, calc((100vh - 96px) * ${1080 / H}))`; c.style.setProperty('--pmax', `calc(78vh * ${1080 / H})`); }
+    if (b) b.style.aspectRatio = `1080 / ${H}`;
+  }
   posterDraw0(g, t) {
     const P = this.P; if (!P) return;
     const Z = 1080, pc = this.pal();
@@ -1949,12 +2005,22 @@ class Petalpoop {
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${n(this.W)}" height="${n(this.H)}" viewBox="0 0 ${n(this.W)} ${n(this.H)}"><rect width="100%" height="100%" fill="${this.pal().bg}"/>${parts.join('')}</svg>`;
     this.dl(new Blob([svg], { type: 'image/svg+xml' }), 'petalpoop.svg');
   }
-  fname() { return 'petalpoop-' + (this.state.text || 'loop').trim().replace(/[^a-z0-9]+/gi, '-').toLowerCase().slice(0, 24) + '-' + this.state.preset; }
+  fname() { return 'petalpoop-' + (this.state.text || 'loop').trim().replace(/[^a-z0-9]+/gi, '-').toLowerCase().slice(0, 24) + '-' + this.state.preset + this.RATIOS[this.ratio].tag; }
   async exportVideo() {
     if (!this.vmime || this.state.busy) { this.setState({ status: 'Video export isn’t supported in this browser. Use Pick a frame to save a picture.' }); return; }
-    const P = this.P, c = document.createElement('canvas'); c.width = c.height = 1080;
+    const P = this.P, c = document.createElement('canvas'); c.width = 1080; c.height = this.posterH();
     const g = c.getContext('2d'), stream = c.captureStream(0), track = stream.getVideoTracks()[0];
-    const rec = new MediaRecorder(stream, { mimeType: this.vmime, videoBitsPerSecond: 14e6 }), chunks = [];
+    // sound: made in its own silent audio graph that feeds only the recording
+    let ac = null, aout = null, mime = this.vmime;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (this.snd.vid && AC && window.MediaStreamAudioDestinationNode) {
+      try {
+        ac = new AC(); const dst = ac.createMediaStreamDestination(); aout = this.snd.chain(ac, dst, 0.2, 3.2); ac.resume();
+        const am = ['video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm'].find(m => MediaRecorder.isTypeSupported(m));
+        if (am) { stream.addTrack(dst.stream.getAudioTracks()[0]); mime = am; } else { ac.close(); ac = null; }
+      } catch (e) { if (ac) try { ac.close(); } catch (_) {} ac = null; }
+    }
+    const rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 14e6 }), chunks = [];
     rec.ondataavailable = e => e.data && e.data.size && chunks.push(e.data);
     const done = new Promise(r => { rec.onstop = r; });
     this.setState({ busy: true, status: 'Recording…' });
@@ -1962,16 +2028,18 @@ class Petalpoop {
     const shown = () => new Promise(r => { if (!document.hidden) return r(); const f = () => { if (!document.hidden) { document.removeEventListener('visibilitychange', f); r(); } }; document.addEventListener('visibilitychange', f); });
     // browsers throttle hidden tabs, which makes a live recording stutter: pause while the tab is hidden, carry on when it's back
     let held = false;
-    const onHide = () => { if (document.hidden && rec.state === 'recording') { rec.pause(); held = true; this.setState({ status: 'Paused · come back to this tab to finish the video' }); } };
+    const onHide = () => { if (document.hidden && rec.state === 'recording') { rec.pause(); if (ac) ac.suspend(); held = true; this.setState({ status: 'Paused · come back to this tab to finish the video' }); } };
     document.addEventListener('visibilitychange', onHide);
     await shown();
-    this.posterDraw(g, 0); rec.start();
+    this.posterDraw(g, 0);
+    if (ac) { try { await ac.resume(); this.snd.playEvents(ac, aout, this.snd.posterEvents(P), ac.currentTime + 0.03, P.T); } catch (e) {} }
+    rec.start();
     let t0 = performance.now();
     for (let i = 0; i < N; i++) {
       if (held || document.hidden) {
         if (rec.state === 'recording') rec.pause();
         await shown(); this.posterDraw(g, i * 1000 / 30); if (track.requestFrame) track.requestFrame();
-        rec.resume(); held = false; t0 = performance.now() - i * 1000 / 30;
+        if (ac) await ac.resume(); rec.resume(); held = false; t0 = performance.now() - i * 1000 / 30;
         this.setState({ status: `Recording ${Math.round(i / N * 100)}%` });
       }
       this.posterDraw(g, i * 1000 / 30);
@@ -1980,9 +2048,9 @@ class Petalpoop {
       const target = t0 + (i + 1) * 1000 / 30; await wait(Math.max(0, target - performance.now()));
     }
     document.removeEventListener('visibilitychange', onHide);
-    rec.stop(); await done;
-    const ext = this.vmime.includes('mp4') ? 'mp4' : 'webm';
-    this.dl(new Blob(chunks, { type: this.vmime.split(';')[0] }), `${this.fname()}.${ext}`);
+    rec.stop(); await done; if (ac) try { ac.close(); } catch (e) {}
+    const ext = mime.includes('mp4') ? 'mp4' : 'webm';
+    this.dl(new Blob(chunks, { type: mime.split(';')[0] }), `${this.fname()}.${ext}`);
     this.setState({ busy: false, status: `Saved ${ext.toUpperCase()} · ${N} frames` });
   }
   // ---------- pick a frame: slide along the loop, like choosing a Live Photo's key photo, and save that one picture ----------
@@ -1999,8 +2067,8 @@ class Petalpoop {
     const cv = document.getElementById('pkthumbs'), r = cv.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1);
     cv.width = Math.max(1, Math.round(r.width * dpr)); cv.height = Math.max(1, Math.round(r.height * dpr));
     const g = cv.getContext('2d'), h = cv.height, n = Math.max(1, Math.ceil(cv.width / h)), w = cv.width / n, N = this.pickN();
-    const tmp = document.createElement('canvas'); tmp.width = tmp.height = 1080; const tg = tmp.getContext('2d');
-    for (let k = 0; k < n; k++) { const i = Math.round(k / Math.max(1, n - 1) * (N - 1)); this.posterDraw(tg, i * 1000 / 30); const sz = Math.max(w, h); g.drawImage(tmp, k * w + (w - sz) / 2, (h - sz) / 2, sz, sz); }
+    const PH = this.posterH(), tmp = document.createElement('canvas'); tmp.width = 1080; tmp.height = PH; const tg = tmp.getContext('2d');
+    for (let k = 0; k < n; k++) { const i = Math.round(k / Math.max(1, n - 1) * (N - 1)); this.posterDraw(tg, i * 1000 / 30); const sc = Math.max(w / 1080, h / PH); g.save(); g.beginPath(); g.rect(k * w, 0, w, h); g.clip(); g.drawImage(tmp, k * w + (w - 1080 * sc) / 2, (h - PH * sc) / 2, 1080 * sc, PH * sc); g.restore(); }
   }
   pickShow() {
     const N = this.pickN(), i = this.pk, big = document.getElementById('pkbig');
@@ -2026,7 +2094,7 @@ class Petalpoop {
   }
   async exportFrames() {
     if (this.state.busy) return;
-    const P = this.P, c = document.createElement('canvas'); c.width = c.height = 1080;
+    const P = this.P, c = document.createElement('canvas'); c.width = 1080; c.height = this.posterH();
     const g = c.getContext('2d'), N = Math.round(P.T / 1000 * 30), files = [];
     this.setState({ busy: true, status: 'Rendering frames…' });
     for (let i = 0; i < N; i++) {
@@ -2150,7 +2218,16 @@ class Petalpoop {
 
     // poster panel
     $('poster').hidden = isType;
-    $('info').textContent = `1:1 · ${pr.T / 1000}s loop · 30 fps`;
+    $('info').textContent = `${this.ratio} · ${pr.T / 1000}s loop · 30 fps`;
+    $('explbl').textContent = `Export · 1080 × ${this.posterH()} loop`;
+    const rb = $('ratios'); rb.textContent = '';
+    for (const k in this.RATIOS) {
+      const on = this.ratio === k, R = this.RATIOS[k];
+      const b = this.el('button', `display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 4px;background:${on ? '#161616' : 'transparent'};border:1px solid ${on ? '#FFFFFF' : '#2A2A2A'};color:${on ? '#FFFFFF' : '#8C8C8C'};font:inherit;font-size:11px;border-radius:10px;cursor:pointer`, { role: 'radio', 'aria-checked': on ? 'true' : 'false' });
+      const sh = this.el('span', `display:block;width:${Math.round(18 * 1080 / R.H)}px;height:18px;border:1.5px solid currentColor;border-radius:3px`);
+      const t = this.el('span'); t.textContent = R.label; b.append(sh, t);
+      b.addEventListener('click', () => this.setRatio(k)); rb.appendChild(b);
+    }
     const words = $('words'), full = s.text || '';
     if (document.activeElement !== words) words.value = full.slice(0, 40);
     const wlen = (document.activeElement === words ? words.value : full.slice(0, 40)).length;
@@ -2202,7 +2279,7 @@ class Petalpoop {
 // ───────── Bootstrap ─────────
 const $ = id => document.getElementById(id);
 const app = new Petalpoop();
-app.cv.current = $('cv'); app.inp.current = $('inp'); app.pcv.current = $('pcv');
+app.cv.current = $('cv'); app.inp.current = $('inp'); app.pcv.current = $('pcv'); app.sizePoster();
 const fld = $('inp');
 fld.addEventListener('input', e => app.inputDiff(e.target));
 const root = $('app');
@@ -2211,6 +2288,7 @@ root.addEventListener('click', ev => app.tapFocus(ev));
 $('png').addEventListener('click', () => { app.savePNG(); app.refocus(); });
 $('snd').addEventListener('click', e => { e.stopPropagation(); app.snd.set(!app.snd.on); app.sndUI(); app.refocus(); });
 app.sndUI();
+$('vsnd').addEventListener('click', () => { app.snd.vid = !app.snd.vid; try { localStorage.setItem('pp-vsound', app.snd.vid ? '1' : '0'); } catch (e) {} app.sndUI(); });
 // phones only let sound start after a touch: wake it on the first tap or key when it was left on
 for (const ev of ['pointerdown', 'keydown']) window.addEventListener(ev, () => { if (app.snd.on) app.snd.wake(); }, { capture: true, passive: true });
 $('fbtn').addEventListener('click', e => { e.stopPropagation(); app.fpop = !app.fpop; app.ui(); app.refocus(); });
